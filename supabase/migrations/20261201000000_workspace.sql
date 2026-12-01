@@ -62,6 +62,10 @@ grant insert (title, body) on public.announcements to authenticated;
 grant select, insert on public.announcement_reads to authenticated;
 grant select, insert, update, delete on public.push_subscriptions to authenticated;
 
+-- Hosted projects can omit implicit Data API grants for new tables.
+grant select on public.profiles to service_role;
+grant select, delete on public.push_subscriptions to service_role;
+
 create policy own_or_admin_profile on public.profiles for select to authenticated using (
   (select public.workspace_role()) = 'admin'
   or ((select public.workspace_role()) = 'builder' and id = (select auth.uid()))

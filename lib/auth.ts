@@ -34,7 +34,7 @@ export async function member(writable = false) {
   const { data: { user } } = await client.auth.getUser();
   if (!user) return null;
   const { data: profile } = await client.from('profiles')
-    .select('id,display_name,role').eq('id', user.id).maybeSingle();
+    .select('id,display_name,role').eq('id', user.id).eq('active', true).maybeSingle();
   if (!profile || !['builder', 'admin'].includes(profile.role)) return null;
   return { client, profile, user };
 }
