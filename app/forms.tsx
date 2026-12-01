@@ -46,23 +46,33 @@ type InstallPrompt = Event & { prompt: () => Promise<unknown> };
 export function PwaSettings({ locale, publicKey }: { locale: Locale; publicKey: string | null }) {
   const t = copy[locale];
   const [install, setInstall] = useState<InstallPrompt>();
-  const [available, setAvailable] = useState(false);
+  const [availability, setAvailability] = useState<'checking'|'install'|'unsupported'|'blocked'|'ready'>('checking');
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<'saved'|'error'>();
   useEffect(() => {
-    if (!('serviceWorker' in navigator)) return;
+    const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = window.matchMedia('(display-mode: standalone)').matches
+      || (navigator as Navigator & { standalone?: boolean }).standalone;
+    const availability = appleMobile && !standalone ? 'install' : 'unsupported';
+    if (!('serviceWorker' in navigator)) {
+      queueMicrotask(() => setAvailability(availability));
+      return;
+    }
     const listener = (event: Event) => { event.preventDefault(); setInstall(event as InstallPrompt); };
     const installed = () => setInstall(undefined);
     window.addEventListener('beforeinstallprompt', listener);
     window.addEventListener('appinstalled', installed);
     void navigator.serviceWorker.register('/sw.js').then(async () => {
       const registration = await navigator.serviceWorker.ready;
-      if (publicKey && 'PushManager' in window && 'Notification' in window) {
-        setEnabled(Boolean(await registration.pushManager.getSubscription()));
-        setAvailable(true);
+      if (availability === 'install' || !('PushManager' in window) || !('Notification' in window)) {
+        setAvailability(availability);
+        return;
       }
-    }).catch(() => setAvailable(false));
+      setEnabled(Boolean(await registration.pushManager.getSubscription()));
+      setAvailability(Notification.permission === 'denied' ? 'blocked' : 'ready');
+    }).catch(() => setAvailability(availability));
     return () => {
       window.removeEventListener('beforeinstallprompt', listener);
       window.removeEventListener('appinstalled', installed);
@@ -73,7 +83,10 @@ export function PwaSettings({ locale, publicKey }: { locale: Locale; publicKey: 
     setBusy(true);
     setStatus(undefined);
     try {
-      if (!enabled && await Notification.requestPermission() !== 'granted') throw new Error();
+      if (!enabled && await Notification.requestPermission() !== 'granted') {
+        if (Notification.permission === 'denied') setAvailability('blocked');
+        return;
+      }
       const registration = await navigator.serviceWorker.ready;
       const current = await registration.pushManager.getSubscription();
       if (current && enabled) {
@@ -103,7 +116,9 @@ export function PwaSettings({ locale, publicKey }: { locale: Locale; publicKey: 
       {install && <button className="secondary" onClick={async () => { await install.prompt(); setInstall(undefined); }}>{t.install}</button>}
     </section>
     <section className="panel" id="push"><Bell size={22}/><h2>{t.push}</h2><p>{t.pushHelp}</p>
-      {available ? <button className="secondary" disabled={busy} onClick={toggle}>{enabled ? t.disable : t.enable}</button> : <p>{t.unavailable}</p>}
+      {!publicKey ? <p role="status">{t.pushSetup}</p>
+        : availability === 'ready' ? <button className="secondary" disabled={busy} onClick={toggle}>{enabled ? t.disable : t.enable}</button>
+        : <p role="status">{{ checking: t.pushChecking, install: t.pushInstall, unsupported: t.unavailable, blocked: t.pushBlocked }[availability]}</p>}
       {status && <p role="status">{t[status]}</p>}
     </section>
   </>;

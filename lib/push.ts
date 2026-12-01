@@ -4,7 +4,7 @@ import { privileged } from './auth';
 import { allowedEndpoint } from './push-endpoint.mjs';
 
 export function pushKey() {
-  return process.env.VAPID_PRIVATE_KEY && process.env.VAPID_SUBJECT
+  return process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.VAPID_PRIVATE_KEY && process.env.VAPID_SUBJECT
     ? process.env.VAPID_PUBLIC_KEY || null : null;
 }
 

@@ -193,39 +193,39 @@ section[id] { scroll-margin-top: calc(1rem + env(safe-area-inset-top)); }
 .workspace:has(#admin:target) a[href="#admin"],
 .workspace:not(:has(section:target)) .rail nav a[href="#home"] { background: var(--tint); color: var(--accent); }
 .mascot-dock { display: flex; justify-content: end; margin-top: .75rem; }
-.mascot-button { display: grid; place-items: center; width: 64px; height: 60px; border: 0; border-radius: 14px; background: transparent; }
+.mascot-button { display: grid; place-items: center; width: 84px; height: 60px; border: 0; border-radius: 14px; background: transparent; }
 .pixel-stage { position: relative; display: grid; place-items: center; width: 52px; height: 52px; }
-.pixel-sprite, .pixel-digits { display: grid; grid-auto-rows: 3px; direction: ltr; }
+.pixel-sprite { display: grid; grid-auto-rows: 3px; direction: ltr; }
 .pixel-sprite { grid-template-columns: repeat(16,3px); }
 .pixel-sprite i[data-pixel=d] { background: #132a3b; }
 .pixel-sprite i[data-pixel=b] { background: #237f9c; }
 .pixel-sprite i[data-pixel=h] { background: #46c9dd; }
 .pixel-sprite i[data-pixel=w] { background: #d1fbff; }
-.pixel-digits { position: absolute; grid-template-columns: repeat(12,3px); opacity: 0; }
-.pixel-digits i[data-lit=true] { background: #00768f; box-shadow: 1px 1px #9ceafa; }
-.pixel-playing .pixel-sprite { animation: pixel-swap 1.45s steps(1,end) both; }
-.pixel-playing .pixel-digits { animation: pixel-reveal 1.45s steps(1,end) both; }
-@keyframes pixel-swap {
-  0% { transform: translateY(0); opacity: 1; }
-  10% { transform: translateY(-5px) rotate(-8deg); }
-  20% { transform: translateY(-8px) rotate(8deg); }
-  30%, 78% { opacity: 0; }
-  85% { opacity: 1; transform: translateY(-4px); }
-  100% { opacity: 1; transform: none; }
+.pixel-hand {
+  position: absolute; top: 26px; width: 11px; height: 6px;
+  background: #46c9dd; box-shadow: inset 0 -2px #237f9c;
+  clip-path: polygon(0 32%,18% 32%,18% 0,87% 0,87% 32%,100% 32%,100% 100%,0 100%);
 }
-@keyframes pixel-reveal {
-  0% { opacity: 0; }
-  30% { opacity: 1; transform: translateY(2px) scale(.72); }
-  38% { transform: translateY(-4px) scale(1); }
-  50% { transform: translateY(1px) scale(1.12); }
-  65% { transform: translateY(0) scale(1); }
-  85%, 100% { opacity: 0; }
+.pixel-hand-left { left: -4px; transform-origin: right center; transform: rotate(-20deg); }
+.pixel-hand-right { right: -4px; transform-origin: left center; transform: rotate(20deg); }
+.pixel-number {
+  position: absolute; top: 8px; opacity: 0; color: #006779;
+  font: 900 11px/1 ui-monospace, monospace; text-shadow: 1px 1px #9ceafa;
 }
+.pixel-six { left: -13px; }
+.pixel-seven { right: -13px; }
+.pixel-playing .pixel-hand-left { animation: lift-six 1.1s steps(2,end) both; }
+.pixel-playing .pixel-hand-right { animation: lift-seven 1.1s steps(2,end) both; }
+.pixel-playing .pixel-six { animation: pop-six 1.1s steps(2,end) both; }
+.pixel-playing .pixel-seven { animation: pop-seven 1.1s steps(2,end) both; }
+@keyframes lift-six { 18%,61% { transform: rotate(50deg); } 37%,80% { transform: rotate(-20deg); } }
+@keyframes lift-seven { 37%,80% { transform: rotate(-50deg); } 18%,61% { transform: rotate(20deg); } }
+@keyframes pop-six { 0%,35%,55%,89%,100% { opacity: 0; } 18%,65% { opacity: 1; transform: translateY(-4px); } }
+@keyframes pop-seven { 0%,28%,57%,72%,100% { opacity: 0; } 40%,83% { opacity: 1; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
-  .pixel-playing .pixel-sprite { animation-name: pixel-static-swap; }
-  .pixel-playing .pixel-digits { animation-name: pixel-static-reveal; }
-  @keyframes pixel-static-swap { 0%,100% { opacity: 1; } 30%,80% { opacity: 0; } }
-  @keyframes pixel-static-reveal { 0%,100% { opacity: 0; } 30%,80% { opacity: 1; } }
+  .pixel-playing .pixel-hand { animation: none; }
+  .pixel-playing .pixel-number { animation: pixel-number-fade 1.1s steps(1,end) both; }
+  @keyframes pixel-number-fade { 0%,100% { opacity: 0; } 20%,80% { opacity: 1; } }
 }
 .skill-overview { list-style: none; padding: .15rem .85rem; margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
 .skill-row { display: flex; align-items: center; gap: .65rem; padding: .65rem 0; min-height: 58px; }
