@@ -211,7 +211,7 @@ export async function deleteAnnouncement(_: FormState, form: FormData): Promise<
 
 export async function saveSelfAssessment(_: FormState, form: FormData): Promise<FormState> {
   const session = await member(true);
-  if (session?.profile.role !== 'builder') return { message: 'error' };
+  if (!session) return { message: 'error' };
   const domain_id = field(form, 'domain');
   const level = Number(field(form, 'level'));
   if (!uuid.test(domain_id) || ![1, 2, 3, 4].includes(level)) return { message: 'invalid' };

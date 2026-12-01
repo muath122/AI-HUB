@@ -283,3 +283,7 @@ section[id] { scroll-margin-top: calc(1rem + env(safe-area-inset-top)); }
 .announcement-delete input { flex: none; }
 .announcement-delete .primary { background: #a62636; }
 .self-assessment h3, #skills .mentor-section > h3 { margin: 0 0 .7rem; }
+
+.assessment-group { display: grid; gap: .65rem; }
+.assessment-group h3 { margin: 0; }
+.assessment-group > p { margin: 0; }
