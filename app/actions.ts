@@ -1,0 +1,138 @@
+'use server';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { auth, demoEnabled, member, privileged } from '../lib/auth';
+import { asLocale, type Message } from '../lib/i18n';
+import { notifyBuilders } from '../lib/push';
+import { allowedEndpoint } from '../lib/push-endpoint.mjs';
+
+const field = (form: FormData, name: string) => String(form.get(name) ?? '').trim();
+const emailAddress = (form: FormData) => {
+  const email = field(form, 'email').toLowerCase();
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+};
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+export type FormState = { message?: Message; email?: string; ok?: boolean };
+
+export async function sendCode(_: FormState, form: FormData): Promise<FormState> {
+  const client = await auth(true);
+  const email = emailAddress(form);
+  if (!email) return { message: 'invalid' };
+  if (!client) return { message: 'error' };
+  await client.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  return { email, message: 'sent', ok: true };
+}
+
+export async function verifyCode(_: FormState, form: FormData): Promise<FormState> {
+  const client = await auth(true);
+  const email = emailAddress(form);
+  const token = field(form, 'code');
+  if (!client || !email || !/^\d{6,8}$/.test(token)) return { message: 'invalid' };
+  const { error } = await client.auth.verifyOtp({ type: 'email', token, email });
+  if (error) return { message: 'invalid' };
+  if (await member(true)) redirect('/');
+  await client.auth.signOut();
+  return { message: 'error' };
+}
+
+export async function accept(_: FormState, form: FormData): Promise<FormState> {
+  const client = await auth(true);
+  const token_hash = field(form, 'token_hash');
+  if (!client || !/^[a-z0-9_-]{24,160}$/i.test(token_hash)) return { message: 'invalidLink' };
+  const { error } = await client.auth.verifyOtp({ type: 'invite', token_hash });
+  if (!error && await member(true)) redirect('/');
+  if (!error) await client.auth.signOut();
+  return { message: 'invalidLink' };
+}
+
+export async function setLocale(form: FormData) {
+  (await cookies()).set('ai_hub_locale', asLocale(field(form, 'locale')), { sameSite: 'lax', path: '/' });
+  revalidatePath('/', 'layout');
+}
+
+export async function openDemo() {
+  if (!demoEnabled()) redirect('/');
+  (await cookies()).set('ai_hub_demo', '1', { sameSite: 'lax', httpOnly: true, path: '/' });
+  redirect('/');
+}
+
+export async function signOut() {
+  const client = await auth(true);
+  if (client) await client.auth.signOut({ scope: 'local' });
+  (await cookies()).delete('ai_hub_demo');
+  redirect('/');
+}
+
+export async function sendInvite(_: FormState, form: FormData): Promise<FormState> {
+  const session = await member(true);
+  const admin = privileged();
+  const email = emailAddress(form);
+  const origin = process.env.APP_ORIGIN;
+  if (!email) return { message: 'invalid' };
+  if (!session || session.profile.role !== 'admin' || !admin || !origin) return { message: 'error' };
+  const { data, error } = await admin.rpc('start_builder_invite', { inviter: session.user.id });
+  if (error || !data) return { message: 'error' };
+  const invite = await admin.auth.admin.inviteUserByEmail(email, {
+    redirectTo: new URL('/accept', origin).href,
+  });
+  if (invite.error || !invite.data.user) return { message: 'error' };
+  const grant = await admin.rpc('complete_builder_invite', {
+    inviter: session.user.id, invitee: invite.data.user.id,
+  });
+  if (grant.error) return { message: 'error' };
+  revalidatePath('/');
+  return { message: 'invited', ok: true };
+}
+
+export async function publish(_: FormState, form: FormData): Promise<FormState> {
+  const session = await member(true);
+  if (session?.profile.role !== 'admin') return { message: 'error' };
+  const title = field(form, 'title');
+  const body = field(form, 'body');
+  if (!title || title.length > 100 || !body || body.length > 2000) return { message: 'invalid' };
+  const { error } = await session.client.from('announcements').insert({ title, body });
+  if (error) return { message: 'error' };
+  const sendPush = form.get('push') === 'on';
+  const sent = !sendPush || await notifyBuilders();
+  revalidatePath('/');
+  return { message: sent ? 'published' : 'partial', ok: true };
+}
+
+export async function readAnnouncement(form: FormData) {
+  const session = await member(true);
+  const id = field(form, 'id');
+  if (!session || !uuid.test(id)) return;
+  await session.client.from('announcement_reads').upsert(
+    { announcement_id: id }, { onConflict: 'member_id,announcement_id', ignoreDuplicates: true },
+  );
+  revalidatePath('/');
+}
+
+export async function updateProfile(_: FormState, form: FormData): Promise<FormState> {
+  const session = await member(true);
+  if (!session) return { message: 'error' };
+  const display_name = field(form, 'name');
+  if (!display_name || display_name.length > 80) return { message: 'invalid' };
+  const { error } = await session.client.from('profiles').update({ display_name }).eq('id', session.user.id);
+  if (error) return { message: 'error' };
+  revalidatePath('/');
+  return { message: 'saved', ok: true };
+}
+
+export async function savePush(sub: { endpoint: string; p256dh: string; auth_secret: string }, remove: boolean) {
+  const session = await member(true);
+  if (!session || typeof sub?.endpoint !== 'string' || !allowedEndpoint(sub.endpoint)) return false;
+  if (remove) {
+    const { error } = await session.client.from('push_subscriptions').delete()
+      .eq('member_id', session.user.id).eq('endpoint', sub.endpoint);
+    return !error;
+  }
+  if (!/^[\w-]{87}$/.test(sub.p256dh) || !/^[\w-]{22}$/.test(sub.auth_secret)) return false;
+  const { error } = await session.client.from('push_subscriptions').upsert(
+    { member_id: session.user.id, endpoint: sub.endpoint, p256dh: sub.p256dh, auth_secret: sub.auth_secret },
+    { onConflict: 'member_id,endpoint' },
+  );
+  return !error;
+}

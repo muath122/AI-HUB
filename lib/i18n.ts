@@ -1,0 +1,48 @@
+export const copy = {
+  ar: {
+    locale: 'English', workspace: 'مساحة عمل البنّائين', private: 'الدخول بالدعوة فقط',
+    slogan: ['نبني المعرفة.', 'ونصنع الفرص.'], philosophy: 'تعلّم · ابنِ · شارك',
+    login: 'مرحبًا بك في AI HUB', intro: 'أدخل بريدك المدعو لإرسال رمز تسجيل الدخول.',
+    email: 'البريد الإلكتروني', send: 'أرسل رمز الدخول', verify: 'تسجيل الدخول', code: 'رمز الدخول',
+    demo: 'معاينة محلية · بيانات تجريبية', preview: 'استعرض لوحة البنّاء', back: 'تسجيل الخروج',
+    today: 'الرئيسية', admin: 'الإدارة', inbox: 'الإعلانات', settings: 'الإعدادات', welcome: 'مرحبًا',
+    sub: 'مساحتك للتعلّم والعمل مع بنّائي AI HUB.', latest: 'آخر الإعلانات', none: 'لا توجد إعلانات بعد.',
+    unread: 'إعلانات غير مقروءة', mark: 'تحديد كمقروء', install: 'تثبيت التطبيق',
+    installHelp: 'على iPhone، افتح قائمة المشاركة في Safari واختر إضافة إلى الشاشة الرئيسية. على Android أو سطح المكتب، اختر التثبيت من قائمة المتصفح.',
+    push: 'إشعارات الجهاز', pushHelp: 'فعّل الإشعارات لتصلك تنبيهات عن الإعلانات. على iPhone، افتح التطبيق من الشاشة الرئيسية أولًا.',
+    enable: 'فعّل الإشعارات', disable: 'أوقف الإشعارات', unavailable: 'ميزة الإشعارات غير متاحة حاليًا على هذا الجهاز.',
+    saved: 'تم الحفظ.', error: 'تعذّر إكمال العملية. حاول مجددًا.', members: 'الأعضاء النشطون',
+    invite: 'دعوة بنّاء', inviteHelp: 'أرسل دعوة إلى طالب مقبول في AI HUB.', sendInvite: 'أرسل الدعوة',
+    publish: 'نشر إعلان', title: 'العنوان', body: 'محتوى الإعلان', sendPush: 'أرسل تنبيهًا أيضًا',
+    profile: 'الملف الشخصي', name: 'اسم العرض', save: 'حفظ',
+    invalid: 'تحقّق من المدخلات وحاول مجددًا.', sent: 'إذا كان بريدك مدعوًا، سيصلك رمز تسجيل الدخول.',
+    invited: 'أُرسلت الدعوة.', published: 'نُشر الإعلان.', partial: 'نُشر الإعلان. تعذّر إرسال بعض التنبيهات.',
+    accept: 'قبول الدعوة', acceptHelp: 'اضغط أدناه لتأكيد دعوتك إلى مساحة عمل AI HUB.',
+    invalidLink: 'رابط الدعوة غير صالح أو انتهت صلاحيته.', privacy: 'استخدم بريدك المسجّل لدى فريق AI HUB.',
+  },
+  en: {
+    locale: 'العربية', workspace: 'Builders workspace', private: 'Invitation only',
+    slogan: ['Build knowledge.', 'Create opportunity.'], philosophy: 'Learn · Build · Share',
+    login: 'Welcome to AI HUB', intro: 'Enter your invited email to receive a sign-in code.',
+    email: 'Email address', send: 'Send sign-in code', verify: 'Sign in', code: 'Sign-in code',
+    demo: 'Local preview · Sample data', preview: 'Preview the Builder dashboard', back: 'Sign out',
+    today: 'Home', admin: 'Admin', inbox: 'Announcements', settings: 'Settings', welcome: 'Welcome',
+    sub: 'Your space to learn and work with AI HUB Builders.', latest: 'Latest announcements', none: 'No announcements yet.',
+    unread: 'Unread announcements', mark: 'Mark as read', install: 'Install the app',
+    installHelp: 'On iPhone, open Share in Safari and choose Add to Home Screen. On Android or desktop, choose Install from your browser menu.',
+    push: 'Device notifications', pushHelp: 'Enable notifications for new announcements. On iPhone, open the app from your Home Screen first.',
+    enable: 'Enable notifications', disable: 'Disable notifications', unavailable: 'Notifications are currently unavailable on this device.',
+    saved: 'Saved.', error: 'Something went wrong. Please try again.', members: 'Active members',
+    invite: 'Invite a Builder', inviteHelp: 'Send an invitation to an accepted AI HUB student.', sendInvite: 'Send invitation',
+    publish: 'Publish an announcement', title: 'Title', body: 'Announcement', sendPush: 'Also send a push alert',
+    profile: 'Profile', name: 'Display name', save: 'Save',
+    invalid: 'Check your input and try again.', sent: 'If your address has been invited, a sign-in code will arrive by email.',
+    invited: 'Invitation sent.', published: 'Announcement published.', partial: 'Announcement published. Some push alerts could not be delivered.',
+    accept: 'Accept invitation', acceptHelp: 'Confirm your invitation to the AI HUB workspace.',
+    invalidLink: 'This invitation is invalid or has expired.', privacy: 'Use the email registered with the AI HUB team.',
+  },
+} as const;
+
+export type Locale = keyof typeof copy;
+export type Message = Exclude<keyof typeof copy.en,'slogan'>;
+export const asLocale = (value?: string): Locale => value === 'en' ? 'en' : 'ar';
