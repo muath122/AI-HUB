@@ -150,11 +150,25 @@ section[id] { scroll-margin-top: calc(1rem + env(safe-area-inset-top)); }
 .coverage-content > div:last-child > span { color: var(--sub); font-size: .84rem; }
 .coverage-ring { display: grid; place-items: center; flex: none; width: 82px; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(#078299 var(--coverage), #e8eef4 0); }
 .coverage-ring span { display: grid; place-items: center; width: 67px; aspect-ratio: 1; border-radius: 50%; background: #fff; font-size: 1.05rem; font-weight: 820; }
-.distribution { display: grid; gap: .48rem; padding: 0; margin: .82rem 0 0; list-style: none; }
-.distribution li { display: grid; grid-template-columns: 6em minmax(0,1fr) 2em; align-items: center; gap: .5rem; font-size: .8rem; }
-.distribution strong { text-align: end; }
-.bar-track { height: 7px; overflow: hidden; background: #e9eef4; border-radius: 12px; }
-.bar-track i { display: block; height: 100%; background: #00778e; border-radius: inherit; }
+.domain-distribution { display: grid; gap: .68rem; padding: 0; margin: .85rem 0 0; list-style: none; }
+.domain-distribution > li { display: grid; gap: .38rem; min-width: 0; }
+.domain-distribution > li + li { border-top: 1px solid var(--line); padding-top: .65rem; }
+.domain-distribution-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .24rem .55rem; }
+.domain-distribution-heading strong { font-size: .89rem; overflow-wrap: anywhere; }
+.domain-distribution-heading span { color: var(--sub); font-size: .76rem; }
+.domain-current { border-radius: 8px; background: #edf6f9; color: #07566a; padding: .17rem .45rem; font-size: .75rem; font-weight: 720; }
+.domain-stage-bar { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+.domain-stage-bar i, .domain-team-bar { height: 6px; border-radius: 6px; background: #e7edf3; }
+.domain-team-bar { display: flex; gap: 1px; overflow: hidden; }
+.domain-team-bar i { min-width: 0; }
+.domain-level-key { display: flex; flex-wrap: wrap; gap: .24rem .65rem; list-style: none; margin: 0; padding: 0; font-size: .75rem; color: var(--sub); }
+.domain-level-key li { display: inline-flex; align-items: center; gap: .28rem; }
+.domain-level-key i { width: 7px; height: 7px; border-radius: 50%; }
+.domain-distribution [data-level="1"] { --stage-color: #7b9caf; }
+.domain-distribution [data-level="2"] { --stage-color: #3a92ad; }
+.domain-distribution [data-level="3"] { --stage-color: #00768e; }
+.domain-distribution [data-level="4"] { --stage-color: #173e57; }
+.domain-stage-bar i[data-level], .domain-team-bar i, .domain-level-key i { background: var(--stage-color); }
 .skill-grid { grid-template-columns: 1fr; gap: .5rem; }
 .skill-card { padding: .68rem .8rem; }
 .skill-card summary, .action-panel summary { display: flex; align-items: center; gap: .65rem; cursor: pointer; list-style: none; min-height: 44px; font-weight: 700; }

@@ -44,7 +44,7 @@ function Updates({ entries, locale }: { entries: Update[]; locale: Locale }) {
 
 export async function Skills({ session, locale }: { session: Awaited<ReturnType<typeof member>>; locale: Locale }) {
   const t = copy[locale];
-  if (!session) return <><SkillChart locale={locale} total={1} ratings={[2]} admin={false}/><section id="skills"><header className="section-header"><h2>{t.skills}</h2></header>
+  if (!session) return <><SkillChart locale={locale} domains={[{ id: 'sample', name: 'Machine Learning' }]} ratings={[{ domain_id: 'sample', level: 2 }]} builderCount={1} admin={false}/><section id="skills"><header className="section-header"><h2>{t.skills}</h2></header>
     <SkillList locale={locale} domains={[{ id: 'sample', name: 'Machine Learning' }]} progress={[{ builder_id: 'demo', domain_id: 'sample', level: 2 }]}/>
   </section></>;
   const { client, profile } = session;
@@ -66,8 +66,8 @@ export async function Skills({ session, locale }: { session: Awaited<ReturnType<
   const mentors = people.filter((person) => person.role === 'admin');
   const assignments = new Map(assignmentResult?.data?.map((row) => [row.builder_id, row.mentor_id]));
   const activeBuilders = new Set(builders.map((builder) => builder.id));
-  const ratings = progress.filter((entry) => !admin || activeBuilders.has(entry.builder_id)).map((entry) => entry.level);
-  return <>{!failed && <SkillChart locale={locale} total={domains.length * (admin ? builders.length : 1)} ratings={ratings} admin={admin}/>}<section id="skills">
+  const ratings = progress.filter((entry) => !admin || activeBuilders.has(entry.builder_id));
+  return <>{!failed && <SkillChart locale={locale} domains={domains} builderCount={admin ? builders.length : 1} ratings={ratings} admin={admin}/>}<section id="skills">
     <header className="section-header"><h2>{admin ? t.manageSkills : t.skills}</h2></header>
     {failed ? <p role="status" className="error">{t.error}</p> : admin ? <>
       <details className="panel skill-manage">
