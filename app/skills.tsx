@@ -1,9 +1,13 @@
-import { ChevronDown, Layers3, MessageCircle, UserRound } from 'lucide-react';
+import { BrainCircuit, ChevronDown, Eye, Layers3, MessageCircle, Sparkles, UserRound, Workflow } from 'lucide-react';
 import { member } from '../lib/auth';
 import { copy, type Locale } from '../lib/i18n';
 import { MemberForm } from './forms';
 
-const levels = ['Foundation', 'Beginner', 'Intermediate', 'Advanced'] as const;
+import { skillLevels as levels } from '../lib/skills';
+import { SkillPicker } from './skill-picker';
+import { SkillChart } from './skill-chart';
+
+const domainIcons = new Map([['Machine Learning', BrainCircuit], ['Generative AI', Sparkles], ['Computer Vision', Eye], ['AI Agents', Workflow]]);
 type Domain = { id: string; name: string };
 type Person = { id: string; display_name: string | null; role: 'builder' | 'admin' };
 type Progress = { builder_id: string; domain_id: string; level: number };
@@ -16,13 +20,18 @@ function SkillList({ domains, progress, locale }: { domains: Domain[]; progress:
   const byDomain = new Map(progress.map((record) => [record.domain_id, record.level]));
   return <div className="skill-grid">{domains.map((domain) => {
     const level = byDomain.get(domain.id) ?? 0;
-    return <article className="panel skill-card" key={domain.id}>
-      <div className="skill-card-head"><span className="tile-icon"><Layers3 size={19}/></span><h3 dir="auto">{domain.name}</h3></div>
-      <p className="skill-current">{level ? <bdi>{levels[level - 1]}</bdi> : t.unassessed}</p>
+    const Icon = domainIcons.get(domain.name) ?? Layers3;
+    return <details className="panel skill-card" key={domain.id}>
+      <summary>
+        <span className="tile-icon"><Icon size={20}/></span>
+        <span className="skill-label"><strong dir="auto">{domain.name}</strong><span>{level ? <bdi>{levels[level - 1]}</bdi> : t.unassessed}</span></span>
+        <span className="skill-meter" dir="ltr" aria-hidden="true">{levels.map((step,index) => <i key={step} data-complete={index < level}/>)}</span>
+        <ChevronDown size={16}/>
+      </summary>
       <ol className="skill-steps" dir="ltr" aria-label={t.level}>
         {levels.map((step, index) => <li key={step} data-complete={index < level} aria-current={index + 1 === level ? 'step' : undefined}><span/>{step}</li>)}
       </ol>
-    </article>;
+    </details>;
   })}</div>;
 }
 
@@ -36,9 +45,9 @@ function Updates({ entries, locale }: { entries: Update[]; locale: Locale }) {
 
 export async function Skills({ session, locale }: { session: Awaited<ReturnType<typeof member>>; locale: Locale }) {
   const t = copy[locale];
-  if (!session) return <section id="skills"><header className="section-header"><h2>{t.skills}</h2></header>
+  if (!session) return <><SkillChart locale={locale} total={1} ratings={[2]} admin={false}/><section id="skills"><header className="section-header"><h2>{t.skills}</h2></header>
     <SkillList locale={locale} domains={[{ id: 'sample', name: 'Machine Learning' }]} progress={[{ builder_id: 'demo', domain_id: 'sample', level: 2 }]}/>
-  </section>;
+  </section></>;
   const { client, profile } = session;
   const admin = profile.role === 'admin';
   const [domainResult, progressResult, assignmentResult, updateResult, peopleResult, mentorResult] = await Promise.all([
@@ -57,13 +66,15 @@ export async function Skills({ session, locale }: { session: Awaited<ReturnType<
   const builders = people.filter((person) => person.role === 'builder');
   const mentors = people.filter((person) => person.role === 'admin');
   const assignments = new Map(assignmentResult?.data?.map((row) => [row.builder_id, row.mentor_id]));
-  return <section id="skills">
+  const activeBuilders = new Set(builders.map((builder) => builder.id));
+  const ratings = progress.filter((entry) => !admin || activeBuilders.has(entry.builder_id)).map((entry) => entry.level);
+  return <>{!failed && <SkillChart locale={locale} total={domains.length * (admin ? builders.length : 1)} ratings={ratings} admin={admin}/>}<section id="skills">
     <header className="section-header"><h2>{admin ? t.manageSkills : t.skills}</h2></header>
     {failed ? <p role="status" className="error">{t.error}</p> : admin ? <>
       <details className="panel skill-manage">
         <summary><span className="tile-icon"><Layers3 size={19}/></span><strong>{t.domains}</strong><ChevronDown size={18}/></summary>
         <div className="skill-detail">
-          {domains.length > 0 && <p className="domain-list" dir="auto">{domains.map((domain) => domain.name).join(' · ')}</p>}
+          {domains.length > 0 && <ul className="domain-tags">{domains.map((domain) => <li dir="auto" key={domain.id}>{domain.name}</li>)}</ul>}
           <MemberForm locale={locale} kind="domain"><label>{t.domainName}<input name="name" maxLength={80} required dir="auto"/></label></MemberForm>
         </div>
       </details>
@@ -82,16 +93,9 @@ export async function Skills({ session, locale }: { session: Awaited<ReturnType<
                   {mentors.map((person) => <option key={person.id} value={person.id}>{label(person)}</option>)}
                 </select></label>
               </MemberForm>
-              {domains.length > 0 && <MemberForm locale={locale} kind="level">
-                <input type="hidden" name="builder" value={builder.id}/>
-                <label>{t.domainName}<select name="domain" required>{domains.map((domain) => <option key={domain.id} value={domain.id}>{domain.name}</option>)}</select></label>
-                <label>{t.level}<select dir="ltr" name="level" defaultValue="" required>
-                  <option value="" disabled>{t.selectLevel}</option>
-                  {levels.map((step, index) => <option key={step} value={index + 1}>{step}</option>)}
-                </select></label>
-              </MemberForm>}
             </div>
-            <SkillList domains={domains} progress={progress.filter((record) => record.builder_id === builder.id)} locale={locale}/>
+            {domains.length > 0 && <SkillPicker locale={locale} builder={builder.id} domains={domains}
+              ratings={Object.fromEntries(progress.filter((record) => record.builder_id === builder.id).map((record) => [record.domain_id, record.level]))}/>}
             <div className="mentor-section"><h3>{t.mentoring}</h3>
               {mentor === profile.id && <MemberForm locale={locale} kind="followup">
                 <input type="hidden" name="builder" value={builder.id}/>
@@ -110,5 +114,5 @@ export async function Skills({ session, locale }: { session: Awaited<ReturnType<
         <Updates locale={locale} entries={entries}/>
       </section>
     </>}
-  </section>;
+  </section></>;
 }

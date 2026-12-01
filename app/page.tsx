@@ -1,11 +1,12 @@
 import Image from 'next/image';
 import { cookies } from 'next/headers';
-import { Bell, Layers3, House, LogOut, Settings, ShieldCheck } from 'lucide-react';
+import { Bell, ChevronDown, Layers3, House, Megaphone, UserRoundPlus, LogOut, Settings, ShieldCheck } from 'lucide-react';
 import { demoEnabled, member } from '../lib/auth';
 import { copy, asLocale } from '../lib/i18n';
 import { pushKey } from '../lib/push';
 import { openDemo, readAnnouncement, signOut } from './actions';
 import { Gate, Language } from './brand';
+import { Mascot } from './mascot';
 import { Skills } from './skills';
 import { LoginForm, MemberForm, PwaSettings } from './forms';
 
@@ -68,7 +69,7 @@ export default async function Home() {
     <main className="workspace-main" id="home">
       <header className="top"><span className="top-brand"><Image src="/icon-192.png" width={32} height={32} alt=""/>{demo ? t.demo : "AI HUB"}</span><div className="top-actions"><Language locale={locale}/><form action={signOut} className="mobile-exit"><button className="language" aria-label={t.back}><LogOut size={18}/></button></form></div></header>
       <section className="welcome">
-        <div><p className="eyebrow" dir="ltr">Learn · Build · Share</p><h1>{t.welcome}{name ? (locale === 'ar' ? '، ' : ', ') + name : ''}</h1><p>{t.sub}</p></div>
+        <div><p className="eyebrow" dir="ltr">Learn · Build · Share</p><h1>{t.welcome}{name ? (locale === 'ar' ? '، ' : ', ') + name : ''}</h1><span className="role-chip">{isAdmin ? "Admin" : "Builder"}</span></div>
         <Image src="/icon-512.png" width={108} height={108} alt="" />
       </section>
       <Skills locale={locale} session={session}/>
@@ -85,14 +86,14 @@ export default async function Home() {
       </section>
       {isAdmin && <section id="admin">
         <header className="section-header"><h2>{t.admin}</h2>{count !== null && <span className="badge">{count} {t.members}</span>}</header>
-        <div className="panels"><section className="panel"><h3>{t.invite}</h3><p>{t.inviteHelp}</p>
+        <div className="panels"><details className="panel action-panel"><summary><span className="tile-icon"><UserRoundPlus size={19}/></span>{t.invite}<ChevronDown size={16}/></summary>
           <MemberForm kind="invite" locale={locale}><label>{t.email}<input type="email" dir="ltr" name="email" maxLength={254} required/></label></MemberForm>
-        </section><section className="panel"><h3>{t.publish}</h3>
+        </details><details className="panel action-panel"><summary><span className="tile-icon"><Megaphone size={19}/></span>{t.publish}<ChevronDown size={16}/></summary>
           <MemberForm kind="publish" locale={locale}>
             <label>{t.title}<input name="title" maxLength={100} required/></label>
             <label>{t.body}<textarea name="body" maxLength={2000} rows={4} required/></label>
             {publicKey && <label className="check"><input name="push" type="checkbox"/>{t.sendPush}</label>}
-          </MemberForm></section></div>
+          </MemberForm></details></div>
       </section>}
       <section id="settings">
         <header className="section-header"><h2>{t.settings}</h2></header>
@@ -103,6 +104,7 @@ export default async function Home() {
           <PwaSettings locale={locale} publicKey={demo ? null : publicKey}/>
         </div>
       </section>
+      <Mascot/>
     </main>
   </div>;
 }
