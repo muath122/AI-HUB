@@ -1,11 +1,12 @@
 import Image from 'next/image';
 import { cookies } from 'next/headers';
-import { Bell, LayoutGrid, LogOut, Settings, ShieldCheck } from 'lucide-react';
+import { Bell, Layers3, House, LogOut, Settings, ShieldCheck } from 'lucide-react';
 import { demoEnabled, member } from '../lib/auth';
 import { copy, asLocale } from '../lib/i18n';
 import { pushKey } from '../lib/push';
 import { openDemo, readAnnouncement, signOut } from './actions';
 import { Gate, Language } from './brand';
+import { Skills } from './skills';
 import { LoginForm, MemberForm, PwaSettings } from './forms';
 
 export const dynamic = 'force-dynamic';
@@ -50,7 +51,8 @@ export default async function Home() {
   }
   const unread = announcements.filter((item) => !reads.has(item.id)).length;
   const nav: { href: string; label: string; Icon: typeof Bell }[] = [
-    { href: '#home', label: t.today, Icon: LayoutGrid },
+    { href: '#home', label: t.today, Icon: House },
+    { href: '#skills', label: t.skills, Icon: Layers3 },
     { href: '#announcements', label: t.inbox, Icon: Bell },
     { href: '#settings', label: t.settings, Icon: Settings },
   ];
@@ -64,11 +66,12 @@ export default async function Home() {
       <form action={signOut} className="rail-exit"><button className="secondary"><LogOut size={18}/>{t.back}</button></form>
     </aside>
     <main className="workspace-main" id="home">
-      <header className="top"><span>{demo ? t.demo : t.workspace}</span><div className="top-actions"><Language locale={locale}/><form action={signOut} className="mobile-exit"><button className="language" aria-label={t.back}><LogOut size={18}/></button></form></div></header>
+      <header className="top"><span className="top-brand"><Image src="/icon-192.png" width={32} height={32} alt=""/>{demo ? t.demo : "AI HUB"}</span><div className="top-actions"><Language locale={locale}/><form action={signOut} className="mobile-exit"><button className="language" aria-label={t.back}><LogOut size={18}/></button></form></div></header>
       <section className="welcome">
-        <div><p className="eyebrow">{t.philosophy}</p><h1>{t.welcome}{name ? (locale === 'ar' ? '، ' : ', ') + name : ''}</h1><p>{t.sub}</p></div>
-        <Image src="/emblem.png" width={300} height={300} alt="" unoptimized/>
+        <div><p className="eyebrow" dir="ltr">Learn · Build · Share</p><h1>{t.welcome}{name ? (locale === 'ar' ? '، ' : ', ') + name : ''}</h1><p>{t.sub}</p></div>
+        <Image src="/icon-512.png" width={108} height={108} alt="" />
       </section>
+      <Skills locale={locale} session={session}/>
       <section className="feed" id="announcements">
         <header className="section-header"><h2>{t.latest}</h2><span className="badge"><Bell size={16}/>{unread} {t.unread}</span></header>
         {failed && <p role="status" className="error">{t.error}</p>}

@@ -8,10 +8,10 @@ export const metadata: Metadata = {
   description: 'AI HUB Builders workspace',
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
-  appleWebApp: { capable: true, title: 'AI HUB', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'AI HUB', statusBarStyle: 'default' },
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { themeColor: '#071012', viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#f3f5f8', viewportFit: 'cover' };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = asLocale((await cookies()).get('ai_hub_locale')?.value);

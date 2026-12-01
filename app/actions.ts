@@ -136,3 +136,52 @@ export async function savePush(sub: { endpoint: string; p256dh: string; auth_sec
   );
   return !error;
 }
+
+export async function addSkillDomain(_: FormState, form: FormData): Promise<FormState> {
+  const session = await member(true);
+  if (session?.profile.role !== 'admin') return { message: 'error' };
+  const name = field(form, 'name');
+  if (!name || name.length > 80) return { message: 'invalid' };
+  const { error } = await session.client.from('skill_domains').insert({ name });
+  if (error) return { message: error.code === '23505' ? 'duplicateDomain' : 'error' };
+  revalidatePath('/');
+  return { message: 'saved', ok: true };
+}
+
+export async function setSkillLevel(_: FormState, form: FormData): Promise<FormState> {
+  const session = await member(true);
+  if (session?.profile.role !== 'admin') return { message: 'error' };
+  const builder_id = field(form, 'builder');
+  const domain_id = field(form, 'domain');
+  const level = Number(field(form, 'level'));
+  if (!uuid.test(builder_id) || !uuid.test(domain_id) || ![1, 2, 3, 4].includes(level)) return { message: 'invalid' };
+  const { error } = await session.client.from('skill_progress').upsert({ builder_id, domain_id, level });
+  if (error) return { message: 'error' };
+  revalidatePath('/');
+  return { message: 'saved', ok: true };
+}
+
+export async function assignMentor(_: FormState, form: FormData): Promise<FormState> {
+  const session = await member(true);
+  if (session?.profile.role !== 'admin') return { message: 'error' };
+  const builder_id = field(form, 'builder');
+  const mentor_id = field(form, 'mentor');
+  if (!uuid.test(builder_id) || (mentor_id && !uuid.test(mentor_id))) return { message: 'invalid' };
+  const table = session.client.from('mentor_assignments');
+  const { error } = mentor_id ? await table.upsert({ builder_id, mentor_id }) : await table.delete().eq('builder_id', builder_id);
+  if (error) return { message: 'error' };
+  revalidatePath('/');
+  return { message: 'saved', ok: true };
+}
+
+export async function addMentorUpdate(_: FormState, form: FormData): Promise<FormState> {
+  const session = await member(true);
+  if (session?.profile.role !== 'admin') return { message: 'error' };
+  const builder_id = field(form, 'builder');
+  const body = field(form, 'body');
+  if (!uuid.test(builder_id) || !body || body.length > 1000) return { message: 'invalid' };
+  const { error } = await session.client.from('mentor_updates').insert({ builder_id, body });
+  if (error) return { message: 'error' };
+  revalidatePath('/');
+  return { message: 'saved', ok: true };
+}
