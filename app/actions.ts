@@ -95,7 +95,7 @@ export async function publish(_: FormState, form: FormData): Promise<FormState> 
   const { error } = await session.client.from('announcements').insert({ title, body });
   if (error) return { message: 'error' };
   const sendPush = form.get('push') === 'on';
-  const sent = !sendPush || await notifyBuilders();
+  const sent = !sendPush || await notifyBuilders(title, body);
   revalidatePath('/');
   return { message: sent ? 'published' : 'partial', ok: true };
 }

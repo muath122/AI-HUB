@@ -10,8 +10,18 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(fetch(event.request).catch(() => caches.match('/offline.html')));
 });
 self.addEventListener('push', (event) => {
-  event.waitUntil(self.registration.showNotification('AI HUB', {
-    body: 'New announcement · إعلان جديد', icon: '/icon-192.png', tag: 'aih-announcement',
+  let payload;
+  try {
+    payload = event.data?.json();
+  } catch {
+    // Older or malformed payloads still produce a usable notification.
+  }
+  const title = typeof payload?.title === 'string' && payload.title.trim()
+    ? payload.title : 'AI HUB';
+  const body = typeof payload?.body === 'string' && payload.body.trim()
+    ? payload.body : 'New announcement · إعلان جديد';
+  event.waitUntil(self.registration.showNotification(title, {
+    body, icon: '/icon-192.png', tag: 'aih-announcement',
   }));
 });
 self.addEventListener('notificationclick', (event) => {
