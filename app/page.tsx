@@ -104,7 +104,7 @@ export default async function Home() {
           <PwaSettings locale={locale} publicKey={demo ? null : publicKey}/>
         </div>
       </section>
-      <Mascot/>
+      <Mascot locale={locale}/>
     </main>
   </div>;
 }

@@ -18,21 +18,20 @@ function SkillList({ domains, progress, locale }: { domains: Domain[]; progress:
   const t = copy[locale];
   if (!domains.length) return <p>{t.noDomains}</p>;
   const byDomain = new Map(progress.map((record) => [record.domain_id, record.level]));
-  return <div className="skill-grid">{domains.map((domain) => {
+  return <ul className="skill-overview" aria-label={t.domains}>{domains.map((domain) => {
     const level = byDomain.get(domain.id) ?? 0;
     const Icon = domainIcons.get(domain.name) ?? Layers3;
-    return <details className="panel skill-card" key={domain.id}>
-      <summary>
-        <span className="tile-icon"><Icon size={20}/></span>
-        <span className="skill-label"><strong dir="auto">{domain.name}</strong><span>{level ? <bdi>{levels[level - 1]}</bdi> : t.unassessed}</span></span>
-        <span className="skill-meter" dir="ltr" aria-hidden="true">{levels.map((step,index) => <i key={step} data-complete={index < level}/>)}</span>
-        <ChevronDown size={16}/>
-      </summary>
-      <ol className="skill-steps" dir="ltr" aria-label={t.level}>
-        {levels.map((step, index) => <li key={step} data-complete={index < level} aria-current={index + 1 === level ? 'step' : undefined}><span/>{step}</li>)}
-      </ol>
-    </details>;
-  })}</div>;
+    return <li className="skill-row" key={domain.id}>
+      <span className="tile-icon" aria-hidden="true"><Icon size={18}/></span>
+      <div className="skill-label"><strong dir="auto">{domain.name}</strong>
+        <span>{level ? <bdi>{levels[level - 1]}</bdi> : t.unassessed}</span></div>
+      <div className="skill-score" dir="ltr">
+        <span className="skill-meter" aria-hidden="true">{levels.map((step,index) =>
+          <i key={step} data-complete={index < level}/>)}</span>
+        {level > 0 && <bdi>{level}/4</bdi>}
+      </div>
+    </li>;
+  })}</ul>;
 }
 
 function Updates({ entries, locale }: { entries: Update[]; locale: Locale }) {
@@ -94,6 +93,7 @@ export async function Skills({ session, locale }: { session: Awaited<ReturnType<
                 </select></label>
               </MemberForm>
             </div>
+            <SkillList locale={locale} domains={domains} progress={progress.filter((record) => record.builder_id === builder.id)}/>
             {domains.length > 0 && <SkillPicker locale={locale} builder={builder.id} domains={domains}
               ratings={Object.fromEntries(progress.filter((record) => record.builder_id === builder.id).map((record) => [record.domain_id, record.level]))}/>}
             <div className="mentor-section"><h3>{t.mentoring}</h3>
