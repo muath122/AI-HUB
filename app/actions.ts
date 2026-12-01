@@ -185,3 +185,15 @@ export async function addMentorUpdate(_: FormState, form: FormData): Promise<For
   revalidatePath('/');
   return { message: 'saved', ok: true };
 }
+
+export async function promoteMember(_: FormState, form: FormData): Promise<FormState> {
+  const session = await member(true);
+  if (session?.profile.role !== 'admin') return { message: 'error' };
+  const member_to_promote = field(form, 'member');
+  if (!uuid.test(member_to_promote) || form.get('confirm') !== 'on') return { message: 'invalid' };
+  const { data, error } = await session.client.rpc('admin_promote_member', { member_to_promote });
+  if (error) return { message: 'error' };
+  if (!data) return { message: 'promotionUnavailable' };
+  revalidatePath('/');
+  return { message: 'promoted', ok: true };
+}

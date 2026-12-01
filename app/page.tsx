@@ -1,11 +1,12 @@
 import Image from 'next/image';
 import { cookies } from 'next/headers';
-import { Bell, ChevronDown, Layers3, House, Megaphone, UserRoundPlus, LogOut, Settings, ShieldCheck } from 'lucide-react';
+import { Bell, ChevronDown, Layers3, House, Megaphone, UserRoundPlus, UsersRound, LogOut, Settings, ShieldCheck } from 'lucide-react';
 import { demoEnabled, member } from '../lib/auth';
 import { copy, asLocale } from '../lib/i18n';
 import { pushKey } from '../lib/push';
 import { openDemo, readAnnouncement, signOut } from './actions';
 import { Gate, Language } from './brand';
+import { MemberDirectory, type DirectoryMember } from './member-directory';
 import { Mascot } from './mascot';
 import { Skills } from './skills';
 import { LoginForm, MemberForm, PwaSettings } from './forms';
@@ -32,15 +33,18 @@ export default async function Home() {
   let reads = new Set<string>();
   let count: number | null = null;
   let failed = false;
+  let directory: DirectoryMember[] | null = null;
   if (session) {
-    const [feed, viewed, members] = await Promise.all([
+    const [feed, viewed, members, directoryResult] = await Promise.all([
       session.client.from('announcements').select('id,title,body,published_at').order('published_at', { ascending: false }).limit(30),
       session.client.from('announcement_reads').select('announcement_id').eq('member_id', session.user.id),
       isAdmin ? session.client.from('profiles').select('id', { count: 'exact', head: true }).eq('active', true) : null,
+      isAdmin ? session.client.rpc('admin_member_directory') : null,
     ]);
     announcements = feed.data ?? [];
     reads = new Set(viewed.data?.map((row) => row.announcement_id));
     count = members?.count ?? null;
+    directory = directoryResult?.data ?? null;
     failed = Boolean(feed.error || viewed.error || members?.error);
   } else if (demo) {
     announcements = [{
@@ -86,6 +90,7 @@ export default async function Home() {
       </section>
       {isAdmin && <section id="admin">
         <header className="section-header"><h2>{t.admin}</h2>{count !== null && <span className="badge">{count} {t.members}</span>}</header>
+        <a className="panel directory-link" href="#members"><span className="tile-icon"><UsersRound size={19}/></span>{t.memberDirectory}</a>
         <div className="panels"><details className="panel action-panel"><summary><span className="tile-icon"><UserRoundPlus size={19}/></span>{t.invite}<ChevronDown size={16}/></summary>
           <MemberForm kind="invite" locale={locale}><label>{t.email}<input type="email" dir="ltr" name="email" maxLength={254} required/></label></MemberForm>
         </details><details className="panel action-panel"><summary><span className="tile-icon"><Megaphone size={19}/></span>{t.publish}<ChevronDown size={16}/></summary>
@@ -94,6 +99,10 @@ export default async function Home() {
             <label>{t.body}<textarea name="body" maxLength={2000} rows={4} required/></label>
             {publicKey && <label className="check"><input name="push" type="checkbox"/>{t.sendPush}</label>}
           </MemberForm></details></div>
+      </section>}
+      {isAdmin && <section id="members">
+        <header className="section-header"><h2>{t.memberDirectory}</h2><a href="#admin" className="secondary">{t.admin}</a></header>
+        {directory === null ? <p role="status" className="error">{t.error}</p> : <MemberDirectory locale={locale} members={directory}/>}
       </section>}
       <section id="settings">
         <header className="section-header"><h2>{t.settings}</h2></header>
