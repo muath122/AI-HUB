@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Bell, Mail, Download, KeyRound } from 'lucide-react';
-import { promoteMember, addSkillDomain, setSkillLevel, assignMentor, addMentorUpdate, accept, savePush, sendCode, sendInvite, verifyCode, publish, updateProfile, type FormState } from './actions';
+import { deleteAnnouncement, saveSelfAssessment, promoteMember, addSkillDomain, setSkillLevel, assignMentor, addMentorUpdate, accept, savePush, sendCode, sendInvite, verifyCode, publish, updateProfile, type FormState } from './actions';
 import { copy, type Locale } from '../lib/i18n';
 
 function Status({ state, locale }: { state: FormState; locale: Locale }) {
@@ -29,12 +29,12 @@ export function LoginForm({ locale }: { locale: Locale }) {
   </>;
 }
 
-type FormKind = 'invite' | 'publish' | 'profile' | 'accept' | 'domain' | 'level' | 'mentor' | 'followup' | 'promotion';
-const actions = { invite: sendInvite, publish, profile: updateProfile, accept, domain: addSkillDomain, level: setSkillLevel, mentor: assignMentor, followup: addMentorUpdate, promotion: promoteMember };
+type FormKind = 'invite' | 'publish' | 'profile' | 'accept' | 'domain' | 'level' | 'mentor' | 'followup' | 'promotion' | 'deleteAnnouncement' | 'selfLevel';
+const actions = { invite: sendInvite, publish, profile: updateProfile, accept, domain: addSkillDomain, level: setSkillLevel, mentor: assignMentor, followup: addMentorUpdate, promotion: promoteMember, deleteAnnouncement, selfLevel: saveSelfAssessment };
 export function MemberForm({ locale, kind, children }: { locale: Locale; kind: FormKind; children: ReactNode }) {
   const [state, action, pending] = useActionState(actions[kind], {});
   const t = copy[locale];
-  const labels = { invite: t.sendInvite, publish: t.publish, profile: t.save, accept: t.accept, domain: t.addDomain, level: t.save, mentor: t.assign, followup: t.addNote, promotion: t.promote };
+  const labels = { invite: t.sendInvite, publish: t.publish, profile: t.save, accept: t.accept, domain: t.addDomain, level: t.save, mentor: t.assign, followup: t.addNote, promotion: t.promote, deleteAnnouncement: t.deleteAnnouncement, selfLevel: t.save };
   return <form action={action} className="flow">
     {children}
     <button className="primary compact" disabled={pending} aria-busy={pending}>{labels[kind]}</button>

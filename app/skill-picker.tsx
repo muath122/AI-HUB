@@ -9,7 +9,7 @@ import { skillLevels } from '../lib/skills';
 
 export function SkillPicker({ locale, builder, domains, ratings }: {
   locale: Locale;
-  builder: string;
+  builder?: string;
   domains: { id: string; name: string }[];
   ratings: Record<string, number>;
 }) {
@@ -23,8 +23,8 @@ export function SkillPicker({ locale, builder, domains, ratings }: {
         className="domain-option" onClick={() => setDomain(item.id)}
       ><Layers3 size={15}/><bdi>{item.name}</bdi>{domain === item.id && <Check size={14}/>}</button>)}</div>
     </fieldset>
-    {domain && <MemberForm key={domain + ':' + (ratings[domain] ?? 0)} locale={locale} kind="level">
-      <input type="hidden" name="builder" value={builder}/>
+    {domain && <MemberForm key={domain + ':' + (ratings[domain] ?? 0)} locale={locale} kind={builder ? "level" : "selfLevel"}>
+      {builder && <input type="hidden" name="builder" value={builder}/>}
       <input type="hidden" name="domain" value={domain}/>
       <fieldset className="pick-group">
         <legend>{t.level}</legend>

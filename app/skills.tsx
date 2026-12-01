@@ -49,15 +49,16 @@ export async function Skills({ session, locale }: { session: Awaited<ReturnType<
   </section></>;
   const { client, profile } = session;
   const admin = profile.role === 'admin';
-  const [domainResult, progressResult, assignmentResult, updateResult, peopleResult, mentorResult] = await Promise.all([
+  const [domainResult, progressResult, assignmentResult, updateResult, peopleResult, mentorResult, selfResult] = await Promise.all([
     client.from('skill_domains').select('id,name').order('name'),
     client.from('skill_progress').select('builder_id,domain_id,level'),
     admin ? client.from('mentor_assignments').select('builder_id,mentor_id') : null,
     client.from('mentor_updates').select('id,builder_id,body,created_at').order('created_at', { ascending: false }),
     admin ? client.from('profiles').select('id,display_name,role').eq('active', true).order('display_name') : null,
     admin ? null : client.rpc('assigned_mentor_label'),
+    admin ? null : client.from('builder_self_assessments').select('builder_id,domain_id,level'),
   ]);
-  const failed = [domainResult, progressResult, assignmentResult, updateResult, peopleResult, mentorResult].some((result) => result?.error);
+  const failed = [domainResult, progressResult, assignmentResult, updateResult, peopleResult, mentorResult, selfResult].some((result) => result?.error);
   const domains: Domain[] = domainResult.data ?? [];
   const progress: Progress[] = progressResult.data ?? [];
   const entries: Update[] = updateResult.data ?? [];
@@ -66,7 +67,8 @@ export async function Skills({ session, locale }: { session: Awaited<ReturnType<
   const mentors = people.filter((person) => person.role === 'admin');
   const assignments = new Map(assignmentResult?.data?.map((row) => [row.builder_id, row.mentor_id]));
   const activeBuilders = new Set(builders.map((builder) => builder.id));
-  const ratings = progress.filter((entry) => !admin || activeBuilders.has(entry.builder_id));
+  const self: Progress[] = selfResult?.data ?? [];
+  const ratings = admin ? progress.filter((entry) => activeBuilders.has(entry.builder_id)) : self;
   return <>{!failed && <SkillChart locale={locale} domains={domains} builderCount={admin ? builders.length : 1} ratings={ratings} admin={admin}/>}<section id="skills">
     <header className="section-header"><h2>{admin ? t.manageSkills : t.skills}</h2></header>
     {failed ? <p role="status" className="error">{t.error}</p> : admin ? <>
@@ -107,7 +109,15 @@ export async function Skills({ session, locale }: { session: Awaited<ReturnType<
         </details>;
       })}
     </> : <>
-      <SkillList domains={domains} progress={progress} locale={locale}/>
+      <section className="panel self-assessment">
+        <h3>{t.selfAssessment}</h3>
+        {domains.length > 0 ? <SkillPicker locale={locale} domains={domains}
+          ratings={Object.fromEntries(self.map((record) => [record.domain_id, record.level]))}/>
+          : <p>{t.noDomains}</p>}
+      </section>
+      {progress.length > 0 && <section className="mentor-section">
+        <h3>{t.adminAssessment}</h3><SkillList domains={domains} progress={progress} locale={locale}/>
+      </section>}
       <section className="panel mentor-section">
         <div className="skill-card-head"><span className="tile-icon"><MessageCircle size={19}/></span><h3>{t.mentoring}</h3></div>
         <p>{mentorResult?.data ? <><bdi>Mentor</bdi> · <bdi>{mentorResult.data}</bdi></> : t.unassigned}</p>

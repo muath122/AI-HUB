@@ -28,7 +28,7 @@ export function SkillChart({ locale, domains, ratings, admin, builderCount }: {
       </div>
     </article>
     <article className="insight-card">
-      <div className="insight-heading"><ChartNoAxesColumn size={18}/><h2>{t.distribution}</h2></div>
+      <div className="insight-heading"><ChartNoAxesColumn size={18}/><h2>{admin ? t.distribution : t.selfAssessment}</h2></div>
       {domains.length === 0 ? <p>{t.noDomains}</p> : <ul className="domain-distribution">
         {domains.map((domain) => {
           const counts = byDomain.get(domain.id) ?? [0, 0, 0, 0];

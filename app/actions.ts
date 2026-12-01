@@ -197,3 +197,27 @@ export async function promoteMember(_: FormState, form: FormData): Promise<FormS
   revalidatePath('/');
   return { message: 'promoted', ok: true };
 }
+
+export async function deleteAnnouncement(_: FormState, form: FormData): Promise<FormState> {
+  const session = await member(true);
+  if (session?.profile.role !== 'admin') return { message: 'error' };
+  const announcement_to_remove = field(form, 'id');
+  if (!uuid.test(announcement_to_remove) || form.get('confirm') !== 'on') return { message: 'invalid' };
+  const { error } = await session.client.rpc('admin_remove_announcement', { announcement_to_remove });
+  if (error) return { message: 'error' };
+  revalidatePath('/');
+  return { message: 'saved', ok: true };
+}
+
+export async function saveSelfAssessment(_: FormState, form: FormData): Promise<FormState> {
+  const session = await member(true);
+  if (session?.profile.role !== 'builder') return { message: 'error' };
+  const domain_id = field(form, 'domain');
+  const level = Number(field(form, 'level'));
+  if (!uuid.test(domain_id) || ![1, 2, 3, 4].includes(level)) return { message: 'invalid' };
+  const { error } = await session.client.from('builder_self_assessments')
+    .upsert({ builder_id: session.user.id, domain_id, level });
+  if (error) return { message: 'error' };
+  revalidatePath('/');
+  return { message: 'saved', ok: true };
+}

@@ -56,7 +56,7 @@ export default async function Home() {
   }
   const unread = announcements.filter((item) => !reads.has(item.id)).length;
   const nav: { href: string; label: string; Icon: typeof Bell }[] = [
-    { href: '#home', label: t.today, Icon: House },
+    { href: '#home', label: isAdmin ? t.today : t.personalDashboard, Icon: House },
     { href: '#skills', label: t.skills, Icon: Layers3 },
     { href: '#announcements', label: t.inbox, Icon: Bell },
     { href: '#settings', label: t.settings, Icon: Settings },
@@ -85,7 +85,16 @@ export default async function Home() {
           <h3>{item.title}</h3>
           <time dateTime={item.published_at}>{new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'Asia/Riyadh' }).format(new Date(item.published_at))}</time>
           <p dir="auto">{item.body}</p>
+          <div className="announcement-actions">
           {!demo && !reads.has(item.id) && <form action={readAnnouncement}><input type="hidden" name="id" value={item.id}/><button className="secondary">{t.mark}</button></form>}
+          {isAdmin && <details className="announcement-delete">
+            <summary>{t.deleteAnnouncement}</summary>
+            <MemberForm locale={locale} kind="deleteAnnouncement">
+              <input type="hidden" name="id" value={item.id}/>
+              <label className="check"><input type="checkbox" name="confirm" required/>{t.confirmDeleteAnnouncement}</label>
+            </MemberForm>
+          </details>}
+          </div>
         </article>)}
       </section>
       {isAdmin && <section id="admin">
