@@ -32,7 +32,7 @@ export async function verifyCode(_: FormState, form: FormData): Promise<FormStat
   if (!client || !email || !/^\d{6,8}$/.test(token)) return { message: 'invalid' };
   const { error } = await client.auth.verifyOtp({ type: 'email', token, email });
   if (error) return { message: 'invalid' };
-  if (await member(true)) redirect('/');
+  if (await member(true)) redirect('/builders');
   await client.auth.signOut();
   return { message: 'error' };
 }
@@ -42,7 +42,7 @@ export async function accept(_: FormState, form: FormData): Promise<FormState> {
   const token_hash = field(form, 'token_hash');
   if (!client || !/^[a-z0-9_-]{24,160}$/i.test(token_hash)) return { message: 'invalidLink' };
   const { error } = await client.auth.verifyOtp({ type: 'invite', token_hash });
-  if (!error && await member(true)) redirect('/');
+  if (!error && await member(true)) redirect('/builders');
   if (!error) await client.auth.signOut();
   return { message: 'invalidLink' };
 }
@@ -53,16 +53,16 @@ export async function setLocale(form: FormData) {
 }
 
 export async function openDemo() {
-  if (!demoEnabled()) redirect('/');
+  if (!demoEnabled()) redirect('/builders');
   (await cookies()).set('ai_hub_demo', '1', { sameSite: 'lax', httpOnly: true, path: '/' });
-  redirect('/');
+  redirect('/builders');
 }
 
 export async function signOut() {
   const client = await auth(true);
   if (client) await client.auth.signOut({ scope: 'local' });
   (await cookies()).delete('ai_hub_demo');
-  redirect('/');
+  redirect('/builders');
 }
 
 export async function sendInvite(_: FormState, form: FormData): Promise<FormState> {
@@ -82,7 +82,7 @@ export async function sendInvite(_: FormState, form: FormData): Promise<FormStat
     inviter: session.user.id, invitee: invite.data.user.id,
   });
   if (grant.error) return { message: 'error' };
-  revalidatePath('/');
+  revalidatePath('/builders');
   return { message: 'invited', ok: true };
 }
 
@@ -96,7 +96,7 @@ export async function publish(_: FormState, form: FormData): Promise<FormState> 
   if (error) return { message: 'error' };
   const sendPush = form.get('push') === 'on';
   const sent = !sendPush || await notifyBuilders(title, body);
-  revalidatePath('/');
+  revalidatePath('/builders');
   return { message: sent ? 'published' : 'partial', ok: true };
 }
 
@@ -107,7 +107,7 @@ export async function readAnnouncement(form: FormData) {
   await session.client.from('announcement_reads').upsert(
     { announcement_id: id }, { onConflict: 'member_id,announcement_id', ignoreDuplicates: true },
   );
-  revalidatePath('/');
+  revalidatePath('/builders');
 }
 
 export async function updateProfile(_: FormState, form: FormData): Promise<FormState> {
@@ -117,7 +117,7 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   if (!display_name || display_name.length > 80) return { message: 'invalid' };
   const { error } = await session.client.from('profiles').update({ display_name }).eq('id', session.user.id);
   if (error) return { message: 'error' };
-  revalidatePath('/');
+  revalidatePath('/builders');
   return { message: 'saved', ok: true };
 }
 
@@ -144,7 +144,7 @@ export async function addSkillDomain(_: FormState, form: FormData): Promise<Form
   if (!name || name.length > 80) return { message: 'invalid' };
   const { error } = await session.client.from('skill_domains').insert({ name });
   if (error) return { message: error.code === '23505' ? 'duplicateDomain' : 'error' };
-  revalidatePath('/');
+  revalidatePath('/builders');
   return { message: 'saved', ok: true };
 }
 
@@ -157,7 +157,7 @@ export async function setSkillLevel(_: FormState, form: FormData): Promise<FormS
   if (!uuid.test(builder_id) || !uuid.test(domain_id) || ![1, 2, 3, 4].includes(level)) return { message: 'invalid' };
   const { error } = await session.client.from('skill_progress').upsert({ builder_id, domain_id, level });
   if (error) return { message: 'error' };
-  revalidatePath('/');
+  revalidatePath('/builders');
   return { message: 'saved', ok: true };
 }
 
@@ -170,7 +170,7 @@ export async function assignMentor(_: FormState, form: FormData): Promise<FormSt
   const table = session.client.from('mentor_assignments');
   const { error } = mentor_id ? await table.upsert({ builder_id, mentor_id }) : await table.delete().eq('builder_id', builder_id);
   if (error) return { message: 'error' };
-  revalidatePath('/');
+  revalidatePath('/builders');
   return { message: 'saved', ok: true };
 }
 
@@ -182,7 +182,7 @@ export async function addMentorUpdate(_: FormState, form: FormData): Promise<For
   if (!uuid.test(builder_id) || !body || body.length > 1000) return { message: 'invalid' };
   const { error } = await session.client.from('mentor_updates').insert({ builder_id, body });
   if (error) return { message: 'error' };
-  revalidatePath('/');
+  revalidatePath('/builders');
   return { message: 'saved', ok: true };
 }
 
@@ -194,7 +194,7 @@ export async function promoteMember(_: FormState, form: FormData): Promise<FormS
   const { data, error } = await session.client.rpc('admin_promote_member', { member_to_promote });
   if (error) return { message: 'error' };
   if (!data) return { message: 'promotionUnavailable' };
-  revalidatePath('/');
+  revalidatePath('/builders');
   return { message: 'promoted', ok: true };
 }
 
@@ -205,7 +205,7 @@ export async function deleteAnnouncement(_: FormState, form: FormData): Promise<
   if (!uuid.test(announcement_to_remove) || form.get('confirm') !== 'on') return { message: 'invalid' };
   const { error } = await session.client.rpc('admin_remove_announcement', { announcement_to_remove });
   if (error) return { message: 'error' };
-  revalidatePath('/');
+  revalidatePath('/builders');
   return { message: 'saved', ok: true };
 }
 
@@ -218,6 +218,6 @@ export async function saveSelfAssessment(_: FormState, form: FormData): Promise<
   const { error } = await session.client.from('builder_self_assessments')
     .upsert({ builder_id: session.user.id, domain_id, level });
   if (error) return { message: 'error' };
-  revalidatePath('/');
+  revalidatePath('/builders');
   return { message: 'saved', ok: true };
 }

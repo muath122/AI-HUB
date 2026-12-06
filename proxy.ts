@@ -22,4 +22,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ['/', '/accept'] };
+export const config = { matcher: ['/builders/:path*', '/accept'] };

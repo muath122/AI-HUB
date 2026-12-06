@@ -2,6 +2,12 @@
 
 AI HUB is an invitation-only PWA for accepted Builders and the founding team. The workspace uses Next.js, React, TypeScript, Supabase Auth, PostgreSQL row-level security, and VAPID web push. Arabic is the default language, with an English option and Asia/Riyadh dates.
 
+## Public site and Builders portal
+
+The public Arabic homepage is at `/`. The invite-only workspace, including the installed PWA entry point, is at `/builders`. Branded invitations still open `/accept` and continue to the workspace after acceptance. Set `APP_ORIGIN` to the existing HTTPS production origin for canonical and social URLs.
+
+Set the optional `AI_HUB_PARTNERSHIP_EMAIL` production variable to the approved public address to enable the partnership email link. With no address configured, the site displays the contact availability message.
+
 ## Local preview
 
 Use Node.js 24 and run:
@@ -11,7 +17,7 @@ npm ci
 AI_HUB_LOCAL_DEMO=1 npm run dev
 ```
 
-Open http://localhost:3000. The login screen includes a local preview button with one labeled sample announcement. The preview cannot use authenticated actions and is disabled in production builds. Keep the development server on your machine.
+Open http://localhost:3000/builders. The login screen includes a local preview button with one labeled sample announcement. The preview cannot use authenticated actions and is disabled in production builds. Keep the development server on your machine.
 
 ```sh
 npm run check

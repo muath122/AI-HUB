@@ -28,3 +28,19 @@ test('bounds a long preview without splitting a Unicode code point', () => {
   assert.equal(body, '🚀'.repeat(219) + '…');
   assert.ok(Buffer.byteLength(body) < 900);
 });
+
+test('notification clicks open the private announcement feed', async () => {
+  const handlers = new Map();
+  const worker = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8');
+  let closed = false;
+  let route;
+  runInNewContext(worker, {
+    self: {
+      addEventListener: (name, handler) => handlers.set(name, handler),
+      clients: { openWindow: (url) => { route = url; } },
+    },
+  });
+  handlers.get('notificationclick')({ notification: { close: () => { closed = true; } }, waitUntil() {} });
+  assert.equal(closed, true);
+  assert.equal(route, '/builders#announcements');
+});

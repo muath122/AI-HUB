@@ -1,128 +1,179 @@
 import Image from 'next/image';
-import { cookies } from 'next/headers';
-import { Bell, ChevronDown, Layers3, House, Megaphone, UserRoundPlus, UsersRound, LogOut, Settings, ShieldCheck } from 'lucide-react';
-import { demoEnabled, member } from '../lib/auth';
-import { copy, asLocale } from '../lib/i18n';
-import { pushKey } from '../lib/push';
-import { openDemo, readAnnouncement, signOut } from './actions';
-import { Gate, Language } from './brand';
-import { MemberDirectory, type DirectoryMember } from './member-directory';
-import { Mascot } from './mascot';
-import { Skills } from './skills';
-import { LoginForm, MemberForm, PwaSettings } from './forms';
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import {
+  BookOpen, Braces, Coffee, Cpu, GraduationCap, Handshake, Laptop,
+  Lightbulb, LockKeyhole, Play, UsersRound, Zap,
+} from 'lucide-react';
+import { LegacyWorkspace } from './legacy-workspace';
+import './public-site.css';
 
-export const dynamic = 'force-dynamic';
-type Announcement = { id: string; title: string; body: string; published_at: string };
+const title = 'AI HUB | مجتمع طلابي للذكاء الاصطناعي في جدة';
+const description = 'مجتمع طلابي في جدة يحوّل تعلّم الذكاء الاصطناعي إلى تجارب ومشاريع مشتركة. تعرّف على أنشطتنا وفرص الشراكة.';
 
-export default async function Home() {
-  const jar = await cookies();
-  const locale = asLocale(jar.get('ai_hub_locale')?.value);
-  const t = copy[locale];
-  const session = await member();
-  const demo = !session && demoEnabled() && jar.get('ai_hub_demo')?.value === '1';
-  if (!session && !demo) return <Gate locale={locale}>
-    <h2>{t.login}</h2><p>{t.intro}</p>
-    <LoginForm locale={locale}/>
-    <p className="gate-note">{t.privacy}</p>
-    {demoEnabled() && <form action={openDemo}><button className="secondary">{t.preview}</button></form>}
-  </Gate>;
+export function generateMetadata(): Metadata {
+  const origin = process.env.APP_ORIGIN ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined);
+  const base = origin?.startsWith('https://') ? new URL(origin) : undefined;
+  return {
+    title,
+    description,
+    robots: { index: true, follow: true },
+    ...(base && { metadataBase: base, alternates: { canonical: '/' } }),
+    openGraph: {
+      title, description, locale: 'ar_SA', type: 'website', siteName: 'AI HUB',
+      ...(base && { url: '/', images: [{ url: '/logo.jpg', width: 1214, height: 1296, alt: 'AI HUB' }] }),
+    },
+    twitter: { card: 'summary', title, description, ...(base && { images: ['/logo.jpg'] }) },
+  };
+}
 
-  const isAdmin = session?.profile.role === 'admin';
-  const name = session?.profile.display_name ?? (demo ? (locale === 'ar' ? 'سارة' : 'Sara') : '');
-  let announcements: Announcement[] = [];
-  let reads = new Set<string>();
-  let count: number | null = null;
-  let failed = false;
-  let directory: DirectoryMember[] | null = null;
-  if (session) {
-    const [feed, viewed, members, directoryResult] = await Promise.all([
-      session.client.from('announcements').select('id,title,body,published_at').order('published_at', { ascending: false }).limit(30),
-      session.client.from('announcement_reads').select('announcement_id').eq('member_id', session.user.id),
-      isAdmin ? session.client.from('profiles').select('id', { count: 'exact', head: true }).eq('active', true) : null,
-      isAdmin ? session.client.rpc('admin_member_directory') : null,
-    ]);
-    announcements = feed.data ?? [];
-    reads = new Set(viewed.data?.map((row) => row.announcement_id));
-    count = members?.count ?? null;
-    directory = directoryResult?.data ?? null;
-    failed = Boolean(feed.error || viewed.error || members?.error);
-  } else if (demo) {
-    announcements = [{
-      id: 'demo',
-      title: locale === 'ar' ? 'أهلًا بك في مساحة البنّائين' : 'Welcome to the Builders workspace',
-      body: locale === 'ar' ? 'ستجد هنا إعلانات الفريق وتحديثات مساحة العمل.' : 'Team announcements and workspace updates will appear here.',
-      published_at: '2026-12-01T06:00:00Z',
-    }];
-  }
-  const unread = announcements.filter((item) => !reads.has(item.id)).length;
-  const nav: { href: string; label: string; Icon: typeof Bell }[] = [
-    { href: '#home', label: isAdmin ? t.today : t.personalDashboard, Icon: House },
-    { href: '#skills', label: t.skills, Icon: Layers3 },
-    { href: '#announcements', label: t.inbox, Icon: Bell },
-    { href: '#settings', label: t.settings, Icon: Settings },
-  ];
-  if (isAdmin) nav.push({ href: '#admin', label: t.admin, Icon: ShieldCheck });
-  const publicKey = pushKey();
+const sections = [
+  ['#top', 'الرئيسية'], ['#about', 'من نحن'], ['#activities', 'أنشطتنا'], ['#partners', 'الشراكات'],
+] as const;
 
-  return <div className="workspace">
-    <aside className="rail">
-      <a href="#home" className="rail-brand"><Image src="/icon-192.png" width={43} height={43} alt=""/><span>AI HUB<small>{t.workspace}</small></span></a>
-      <nav aria-label={t.workspace}>{nav.map(({ href, label, Icon }) => <a key={href} href={href}><Icon size={20}/><span>{label}</span></a>)}</nav>
-      <form action={signOut} className="rail-exit"><button className="secondary"><LogOut size={18}/>{t.back}</button></form>
-    </aside>
-    <main className="workspace-main" id="home">
-      <header className="top"><span className="top-brand"><Image src="/icon-192.png" width={32} height={32} alt=""/>{demo ? t.demo : "AI HUB"}</span><div className="top-actions"><Language locale={locale}/><form action={signOut} className="mobile-exit"><button className="language" aria-label={t.back}><LogOut size={18}/></button></form></div></header>
-      <section className="welcome">
-        <div><p className="eyebrow" dir="ltr">Learn · Build · Share</p><h1>{t.welcome}{name ? (locale === 'ar' ? '، ' : ', ') + name : ''}</h1><span className="role-chip">{isAdmin ? "Admin" : "Builder"}</span></div>
-        <Image src="/icon-512.png" width={108} height={108} alt="" />
-      </section>
-      <Skills locale={locale} session={session}/>
-      <section className="feed" id="announcements">
-        <header className="section-header"><h2>{t.latest}</h2><span className="badge"><Bell size={16}/>{unread} {t.unread}</span></header>
-        {failed && <p role="status" className="error">{t.error}</p>}
-        {!failed && announcements.length === 0 && <p className="panel">{t.none}</p>}
-        {announcements.map((item) => <article key={item.id} className="panel announcement">
-          <h3>{item.title}</h3>
-          <time dateTime={item.published_at}>{new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'Asia/Riyadh' }).format(new Date(item.published_at))}</time>
-          <p dir="auto">{item.body}</p>
-          <div className="announcement-actions">
-          {!demo && !reads.has(item.id) && <form action={readAnnouncement}><input type="hidden" name="id" value={item.id}/><button className="secondary">{t.mark}</button></form>}
-          {isAdmin && <details className="announcement-delete">
-            <summary>{t.deleteAnnouncement}</summary>
-            <MemberForm locale={locale} kind="deleteAnnouncement">
-              <input type="hidden" name="id" value={item.id}/>
-              <label className="check"><input type="checkbox" name="confirm" required/>{t.confirmDeleteAnnouncement}</label>
-            </MemberForm>
-          </details>}
+const activities = [
+  ['ورش عمل تطبيقية', 'Hands-on Workshops', 'نجرّب الأدوات والنماذج بأنفسنا، ونناقش ما نجح وما يحتاج إلى تحسين.'],
+  ['معسكرات تقنية', 'Bootcamps', 'نتعمّق في موضوع تقني ونطبّقه معًا على مراحل.'],
+  ['تحديات تقنية', 'Technical Challenges', 'نختبر أفكارنا أمام مشكلة محددة ونقارن طرق الحل.'],
+  ['هاكثونات', 'Hackathons', 'نتعاون تحت ضغط الوقت ونقدّم نموذجًا أوليًا قابلًا للتجربة.'],
+  ['مشاريع حقيقية', 'Real Projects', 'ننقل الفكرة إلى مشروع قابل للتجربة والتطوير.'],
+  ['تبادل المعرفة', 'Peer Learning', 'نشارك ما تعلّمناه ونراجع أعمال بعضنا بعضًا.'],
+] as const;
+
+const pillars = [
+  { word: 'LEARN', label: 'نتعلّم', detail: 'نكتسب المعرفة ونطوّر مهاراتنا بالممارسة.', Icon: BookOpen },
+  { word: 'BUILD', label: 'نبني', detail: 'نحوّل ما نتعلّمه إلى تجارب ومشاريع وحلول.', Icon: Braces },
+  { word: 'SHARE', label: 'نشارك', detail: 'نتبادل الخبرات ونساعد بعضنا على التطوّر.', Icon: UsersRound },
+];
+
+const goals = [
+  'تطوير مهارات الطلاب العملية في الذكاء الاصطناعي',
+  'بناء مجتمع تقني متعاون',
+  'تحويل أفكار الطلاب إلى مشاريع حقيقية',
+  'تبادل المعرفة والخبرات بين الطلاب',
+  'الاستعداد للفرص المهنية في الذكاء الاصطناعي',
+];
+
+type Partner = { name: string; secondary: string; Icon: typeof Coffee; logo?: string };
+const partnershipCategories: Partner[] = [
+  { name: 'المكتبات والقرطاسيات', secondary: 'Stationery & Bookstores', Icon: BookOpen },
+  { name: 'المدارس والمؤسسات التعليمية', secondary: 'Educational Institutions', Icon: GraduationCap },
+  { name: 'المقاهي', secondary: 'Coffee Shops', Icon: Coffee },
+  { name: 'منصات الدورات التعليمية', secondary: 'Online Learning Platforms', Icon: Play },
+  { name: 'شركات التقنية والدعم التقني', secondary: 'Technology & Support', Icon: Cpu },
+];
+
+function PartnerStrip() {
+  return <div className="partner-marquee">
+    <input className="marquee-checkbox" type="checkbox" id="pause-partners"/>
+    <label className="marquee-pause" htmlFor="pause-partners">
+      <span className="pause-label">إيقاف الحركة</span><span className="resume-label">استئناف الحركة</span>
+    </label>
+    <div className="marquee-window" dir="ltr">
+      <div className="marquee-track">
+        {[false, true].map((duplicate) => <ul className="marquee-items" aria-hidden={duplicate || undefined} key={String(duplicate)}>
+          {partnershipCategories.map(({ name, secondary, Icon, logo }) => <li key={name} dir="rtl">
+            {logo ? <Image src={logo} width={32} height={32} alt=""/> : <Icon size={23} aria-hidden="true"/>}
+            <span><strong>{name}</strong><small lang="en" dir="ltr">{secondary}</small></span>
+          </li>)}
+        </ul>)}
+      </div>
+    </div>
+  </div>;
+}
+
+function BuildersLink({ className = '' }: { className?: string }) {
+  return <Link className={`site-button portal-link ${className}`} href="/builders" prefetch={false}>
+    <LockKeyhole size={15} aria-hidden="true"/><span lang="en" dir="ltr">Builders Login</span>
+  </Link>;
+}
+
+export default function PublicHome() {
+  const configured = process.env.AI_HUB_PARTNERSHIP_EMAIL?.trim();
+  const partnershipEmail = configured && /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(configured) ? configured : undefined;
+  return <div className="community-site" lang="ar" dir="rtl" id="top">
+    <LegacyWorkspace/>
+    <a className="site-skip" href="#public-main">تخطّ إلى المحتوى</a>
+    <header className="site-header">
+      <div className="site-frame site-header-inner">
+        <a className="site-brand" href="#top" aria-label="AI HUB، الرئيسية">
+          <Image src="/logo.jpg" alt="" width={50} height={53} preload/>
+          <span lang="en" dir="ltr">AI HUB</span>
+        </a>
+        <nav aria-label="التنقّل الرئيسي">{sections.map(([href,label]) => <a key={href} href={href}>{label}</a>)}</nav>
+        <BuildersLink/>
+      </div>
+    </header>
+    <main id="public-main">
+      <section className="site-frame public-hero" aria-labelledby="site-title">
+        <div className="hero-text">
+          <div className="hero-location"><span/>جدّة، المملكة العربية السعودية</div>
+          <h1 id="site-title">نتعلّم معًا.<br/>نبني معًا.<br/><em>ونصنع المستقبل.</em></h1>
+          <p>مجتمع طلابي في جدة يجمع الشغوفين بالذكاء الاصطناعي ويحوّل المعرفة إلى تجربة عملية.</p>
+          <div className="hero-actions">
+            <a className="site-button site-button-dark" href="#about">تعرّف علينا</a>
+            <a className="site-button site-button-outline" href="#partners">فرص الشراكة</a>
           </div>
-        </article>)}
-      </section>
-      {isAdmin && <section id="admin">
-        <header className="section-header"><h2>{t.admin}</h2>{count !== null && <span className="badge">{count} {t.members}</span>}</header>
-        <a className="panel directory-link" href="#members"><span className="tile-icon"><UsersRound size={19}/></span>{t.memberDirectory}</a>
-        <div className="panels"><details className="panel action-panel"><summary><span className="tile-icon"><UserRoundPlus size={19}/></span>{t.invite}<ChevronDown size={16}/></summary>
-          <MemberForm kind="invite" locale={locale}><label>{t.email}<input type="email" dir="ltr" name="email" maxLength={254} required/></label></MemberForm>
-        </details><details className="panel action-panel"><summary><span className="tile-icon"><Megaphone size={19}/></span>{t.publish}<ChevronDown size={16}/></summary>
-          <MemberForm kind="publish" locale={locale}>
-            <label>{t.title}<input name="title" maxLength={100} required/></label>
-            <label>{t.body}<textarea name="body" maxLength={2000} rows={4} required/></label>
-            {publicKey && <label className="check"><input name="push" type="checkbox"/>{t.sendPush}</label>}
-          </MemberForm></details></div>
-      </section>}
-      {isAdmin && <section id="members">
-        <header className="section-header"><h2>{t.memberDirectory}</h2><a href="#admin" className="secondary">{t.admin}</a></header>
-        {directory === null ? <p role="status" className="error">{t.error}</p> : <MemberDirectory locale={locale} members={directory}/>}
-      </section>}
-      <section id="settings">
-        <header className="section-header"><h2>{t.settings}</h2></header>
-        <div className="panels">
-          {session && <section className="panel"><h2>{t.profile}</h2><MemberForm locale={locale} kind="profile">
-            <label>{t.name}<input name="name" defaultValue={name} maxLength={80} required/></label>
-          </MemberForm></section>}
-          <PwaSettings locale={locale} publicKey={demo ? null : publicKey}/>
+        </div>
+        <div className="hero-visual">
+          <div className="orbit orbit-wide" aria-hidden="true"/><div className="orbit orbit-near" aria-hidden="true"/>
+          <Image src="/emblem.png" className="hero-emblem" width={600} height={600} sizes="(max-width: 700px) 86vw, 46vw" alt="" preload/>
+          <div className="hero-signature" lang="en" dir="ltr"><strong>AI HUB</strong><span>Learn · Build · Share</span></div>
         </div>
       </section>
-      <Mascot locale={locale}/>
+
+      <section className="site-frame site-about" id="about">
+        <header><span className="site-kicker">من نحن</span><h2>من الطلاب،<br/>ومن أجل الطلاب.</h2></header>
+        <div><p>أسّس طلاب في جدة AI HUB ليطوّروا مهاراتهم في الذكاء الاصطناعي ويتبادلوا خبراتهم ويبنون مشاريع حقيقية معًا.</p>
+          <p>التعلّم عندنا يبدأ بالسؤال، ثم التجربة مع أشخاص يشاركونك الطموح.</p></div>
+      </section>
+
+      <section className="site-activities" id="activities">
+        <div className="site-frame activities-grid">
+          <header><span className="site-kicker">أنشطتنا</span><h2>كيف نتعلّم؟</h2><p>الطلاب ينظّمون الأنشطة ويجرّبون ويشاركون نتائجهم.</p><span className="activity-mark" aria-hidden="true"><Zap size={43}/></span></header>
+          <div className="activity-list">
+            {activities.map(([ar,en,detail]) => <details key={en}>
+              <summary><strong>{ar}</strong><span lang="en" dir="ltr">{en}</span><span className="activity-plus" aria-hidden="true"/></summary>
+              <p>{detail}</p>
+            </details>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="site-frame site-pillars" aria-labelledby="philosophy-title">
+        <header><span className="site-kicker">فلسفتنا</span><h2 id="philosophy-title">نبني المعرفة.<br/>ونصنع الفرص.</h2></header>
+        <div className="pillar-grid">{pillars.map(({word,label,detail,Icon}) => <article key={word}>
+          <Icon size={24} aria-hidden="true"/><span lang="en" dir="ltr">{word}</span><h3>{label}</h3><p>{detail}</p>
+        </article>)}</div>
+      </section>
+
+      <section className="site-frame site-impact">
+        <header><span className="site-kicker">أهدافنا</span><h2>الأثر الذي نسعى إليه.</h2></header>
+        <ul>{goals.map((goal) => <li key={goal}><Lightbulb size={17} aria-hidden="true"/>{goal}</li>)}</ul>
+      </section>
+
+      <section className="site-partners" id="partners">
+        <div className="site-frame partners-header">
+          <header><span className="site-kicker"><Handshake size={17} aria-hidden="true"/> فرص الشراكة</span><h2>شراكات تصنع الأثر.</h2>
+            <p>نسعى لبناء شراكات تدعم رحلة الطلاب وتساهم في تطوير المجتمع التقني.</p></header>
+          <a className="site-button site-button-dark" href={partnershipEmail ? `mailto:${partnershipEmail}` : '#partnership-contact'}>كن شريكًا في صناعة الأثر</a>
+        </div>
+        <PartnerStrip/>
+        {!partnershipEmail && <p className="site-frame partnership-contact" id="partnership-contact">سننشر قناة التواصل للشراكات هنا عند اعتمادها.</p>}
+      </section>
+
+      <section className="site-frame builders-public">
+        <div className="builders-band">
+          <Laptop size={27} aria-hidden="true"/>
+          <div><h2 lang="en" dir="ltr">AI HUB Builders</h2><p>مساحة رقمية خاصة للأعضاء المدعوين، تجمع المهارات والأنشطة والموارد ومتابعة التقدّم.</p></div>
+          <BuildersLink/>
+        </div>
+      </section>
     </main>
+    <footer className="site-frame site-footer">
+      <a className="site-brand" href="#top"><Image src="/logo.jpg" alt="" width={42} height={45}/><span lang="en" dir="ltr">AI HUB</span></a>
+      <span lang="en" dir="ltr">Learn · Build · Share</span>
+    </footer>
   </div>;
 }

@@ -1,4 +1,4 @@
-const offlineCache = 'aih-offline-v1';
+const offlineCache = 'aih-offline-v2';
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(offlineCache).then((cache) => cache.add('/offline.html')).then(() => self.skipWaiting()));
 });
@@ -26,5 +26,5 @@ self.addEventListener('push', (event) => {
 });
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(self.clients.openWindow('/#announcements'));
+  event.waitUntil(self.clients.openWindow('/builders#announcements'));
 });
