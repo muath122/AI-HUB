@@ -101,7 +101,6 @@ html:has(.community-site) { scroll-behavior: smooth; }
 .marquee-checkbox:checked + label .resume-label { display: inline; }
 .marquee-window:hover .marquee-track, .marquee-checkbox:checked ~ .marquee-window .marquee-track { animation-play-state: paused; }
 @keyframes partner-loop { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-.community-site .partnership-contact { margin-top: .7rem; margin-bottom: 0; font-size: .84rem; }
 .builders-public { padding-block: clamp(2.5rem, 6vw, 5rem); }
 .builders-band { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; border: 1px solid #caddda; padding: clamp(1rem, 4vw, 2.4rem); border-radius: 20px; }
 .builders-band > svg { color: var(--teal); }

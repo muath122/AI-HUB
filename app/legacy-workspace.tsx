@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect } from 'react';
-
-const privateAnchors = new Set(['#home', '#skills', '#announcements', '#settings', '#admin', '#members']);
+import { workspaceEntry } from '../lib/workspace-entry';
 
 export function LegacyWorkspace() {
   useEffect(() => {
-    if (privateAnchors.has(window.location.hash)) {
-      window.location.replace('/builders' + window.location.hash);
-    }
+    // Older installed icons can still launch the original root URL.
+    const ios = navigator as Navigator & { standalone?: boolean };
+    const standalone = ios.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    const destination = workspaceEntry(window.location.hash, standalone);
+    if (destination) window.location.replace(destination);
   }, []);
   return null;
 }

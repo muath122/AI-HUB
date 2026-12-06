@@ -91,7 +91,7 @@ function BuildersLink({ className = '' }: { className?: string }) {
 
 export default function PublicHome() {
   const configured = process.env.AI_HUB_PARTNERSHIP_EMAIL?.trim();
-  const partnershipEmail = configured && /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(configured) ? configured : undefined;
+  const partnershipEmail = configured && /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(configured) ? configured : 'aistudenthub8@gmail.com';
   return <div className="community-site" lang="ar" dir="rtl" id="top">
     <LegacyWorkspace/>
     <a className="site-skip" href="#public-main">تخطّ إلى المحتوى</a>
@@ -157,10 +157,9 @@ export default function PublicHome() {
         <div className="site-frame partners-header">
           <header><span className="site-kicker"><Handshake size={17} aria-hidden="true"/> فرص الشراكة</span><h2>شراكات تصنع الأثر.</h2>
             <p>نسعى لبناء شراكات تدعم رحلة الطلاب وتساهم في تطوير المجتمع التقني.</p></header>
-          <a className="site-button site-button-dark" href={partnershipEmail ? `mailto:${partnershipEmail}` : '#partnership-contact'}>كن شريكًا في صناعة الأثر</a>
+          <a className="site-button site-button-dark" href={`mailto:${partnershipEmail}`}>كن شريكًا في صناعة الأثر</a>
         </div>
         <PartnerStrip/>
-        {!partnershipEmail && <p className="site-frame partnership-contact" id="partnership-contact">سننشر قناة التواصل للشراكات هنا عند اعتمادها.</p>}
       </section>
 
       <section className="site-frame builders-public">

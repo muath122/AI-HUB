@@ -6,7 +6,7 @@ AI HUB is an invitation-only PWA for accepted Builders and the founding team. Th
 
 The public Arabic homepage is at `/`. The invite-only workspace, including the installed PWA entry point, is at `/builders`. Branded invitations still open `/accept` and continue to the workspace after acceptance. Set `APP_ORIGIN` to the existing HTTPS production origin for canonical and social URLs.
 
-Set the optional `AI_HUB_PARTNERSHIP_EMAIL` production variable to the approved public address to enable the partnership email link. With no address configured, the site displays the contact availability message.
+The public partnership address defaults to the approved AI HUB inbox. Set `AI_HUB_PARTNERSHIP_EMAIL` to override it. Older installed icons that open the root URL move directly to `/builders` in standalone mode.
 
 ## Local preview
 
