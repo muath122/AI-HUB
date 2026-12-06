@@ -12,11 +12,11 @@ const translations = {
   en: {
     language: 'العربية', languagePath: '/ar/', languageCode: 'ar',
     title: 'AI HUB | Student-led AI community in Jeddah',
-    description: 'A nonprofit, student-led AI community in Jeddah. We learn together, build real projects, and share what we discover.',
+    description: 'A student-led AI community in Jeddah. We learn together, build real projects, and share what we discover.',
     socialLabel: 'AI HUB social accounts', skip: 'Skip to content', nav: ['Home', 'About', 'Activities', 'Partnerships'], location: 'Jeddah, Saudi Arabia',
     hero: ['Learn together.', 'Build together.', 'Shape what’s next.'],
     aboutLink: 'Meet AI HUB', partnershipLink: 'Explore partnerships',
-    about: ['About us', 'By students. For students.', 'Students in Jeddah founded AI HUB as a nonprofit community to develop AI skills, exchange knowledge, and build real projects together.', 'Learning starts with a question and gets stronger through practice with people who share your curiosity.'],
+    about: ['About us', 'By students. For students.', 'Students in Jeddah founded AI HUB to develop their AI skills, exchange knowledge, and build real projects together.', 'Learning starts with a question and gets stronger through practice with people who share your curiosity.'],
     activities: ['Our activities', 'How we learn', 'Students organize activities, experiment, and share what they find.'],
     activityRows: [
       ['Hands-on Workshops', 'Try tools and models, then discuss what worked and why.'],
@@ -36,11 +36,11 @@ const translations = {
   ar: {
     language: 'English', languagePath: '/', languageCode: 'en',
     title: 'AI HUB | مجتمع طلابي للذكاء الاصطناعي في جدة',
-    description: 'مجتمع طلابي غير ربحي في جدة يجمع الشغوفين بالذكاء الاصطناعي ويحوّل المعرفة إلى تجربة عملية.',
+    description: 'مجتمع طلابي في جدة يجمع الشغوفين بالذكاء الاصطناعي ويحوّل المعرفة إلى تجربة عملية.',
     socialLabel: 'حسابات AI HUB', skip: 'تخطّ إلى المحتوى', nav: ['الرئيسية', 'من نحن', 'أنشطتنا', 'الشراكات'], location: 'جدّة، المملكة العربية السعودية',
     hero: ['نتعلّم معًا.', 'نبني معًا.', 'ونصنع المستقبل.'],
     aboutLink: 'تعرّف علينا', partnershipLink: 'فرص الشراكة',
-    about: ['من نحن', 'من الطلاب، ومن أجل الطلاب.', 'أسّس طلاب في جدة AI HUB كمجتمع غير ربحي يطوّرون فيه مهاراتهم في الذكاء الاصطناعي، ويتبادلون خبراتهم، ويبنون مشاريع حقيقية معًا.', 'التعلّم عندنا يبدأ بالسؤال، ثم التجربة مع أشخاص يشاركونك الطموح.'],
+    about: ['من نحن', 'من الطلاب، ومن أجل الطلاب.', 'أسّس طلاب في جدة AI HUB ليطوّروا مهاراتهم في الذكاء الاصطناعي، ويتبادلوا خبراتهم، ويبنون مشاريع حقيقية معًا.', 'التعلّم عندنا يبدأ بالسؤال، ثم التجربة مع أشخاص يشاركونك الطموح.'],
     activities: ['أنشطتنا', 'كيف نتعلّم؟', 'الطلاب ينظّمون الأنشطة ويجرّبون ويشاركون نتائجهم.'],
     activityRows: [
       ['ورش عمل تطبيقية', 'نجرّب الأدوات والنماذج ونناقش ما نجح وما يحتاج إلى تحسين.'],
