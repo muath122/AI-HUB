@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { Bell, ChevronDown, Layers3, House, Megaphone, UserRoundPlus, UsersRound, LogOut, Settings, ShieldCheck } from 'lucide-react';
 import { demoEnabled, member } from '../../lib/auth';
@@ -22,7 +21,7 @@ export default async function Home() {
   const session = await member();
   const demo = !session && demoEnabled() && jar.get('ai_hub_demo')?.value === '1';
   if (!session && !demo) return <Gate locale={locale}>
-    <Link className="gate-return" href="/">{locale === "ar" ? "موقع AI HUB" : "AI HUB website"}</Link>
+    <a className="gate-return" href={locale === "ar" ? "https://ai-hub-website-ashen.vercel.app/ar/" : "https://ai-hub-website-ashen.vercel.app/"}>{locale === "ar" ? "موقع AI HUB" : "AI HUB website"}</a>
     <h2>{t.login}</h2><p>{t.intro}</p>
     <LoginForm locale={locale}/>
     <p className="gate-note">{t.privacy}</p>

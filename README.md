@@ -2,11 +2,12 @@
 
 AI HUB is an invitation-only PWA for accepted Builders and the founding team. The workspace uses Next.js, React, TypeScript, Supabase Auth, PostgreSQL row-level security, and VAPID web push. Arabic is the default language, with an English option and Asia/Riyadh dates.
 
-## Public site and Builders portal
+## Public site and Builders app
 
-The public Arabic homepage is at `/`. The invite-only workspace, including the installed PWA entry point, is at `/builders`. Branded invitations still open `/accept` and continue to the workspace after acceptance. Set `APP_ORIGIN` to the existing HTTPS production origin for canonical and social URLs.
+- The standalone public website is deployed from `website/` at https://ai-hub-website-ashen.vercel.app. English is the default and Arabic is available at `/ar/`. Run `node website/build.mjs` to regenerate its static pages.
+- The invitation-only mobile app is at https://ai-hub-lovat-nine.vercel.app/builders. Its root URL redirects to the workspace so existing installed icons still work. Invitation links use `/accept` on the app host. Keep `APP_ORIGIN` on that origin.
 
-The public partnership address defaults to the approved AI HUB inbox. Set `AI_HUB_PARTNERSHIP_EMAIL` to override it. Older installed icons that open the root URL move directly to `/builders` in standalone mode.
+The public deployment serves static website assets and links to the private app. It does not require Supabase or Web Push credentials.
 
 ## Local preview
 

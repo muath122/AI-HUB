@@ -3,6 +3,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   devIndicators: false,
+  async redirects() {
+    return [{ source: '/', destination: '/builders', permanent: false }];
+  },
   async headers() {
     return [{
       source: '/:path*',
