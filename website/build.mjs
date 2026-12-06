@@ -2,17 +2,21 @@ import { writeFile } from 'node:fs/promises';
 
 const portal = 'https://ai-hub-lovat-nine.vercel.app/builders';
 const inbox = 'aistudenthub8@gmail.com';
+const socials = [
+  ['LinkedIn', 'https://www.linkedin.com/company/ai-hub-jed/'],
+  ['X', 'https://x.com/aihub67?s=11'],
+];
 const siteUrl = (process.env.AI_HUB_PUBLIC_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : undefined))?.replace(/\/$/, '');
 const translations = {
   en: {
     language: 'العربية', languagePath: '/ar/', languageCode: 'ar',
     title: 'AI HUB | Student-led AI community in Jeddah',
-    description: 'A student-led AI community in Jeddah. We learn together, build real projects, and share what we discover.',
-    skip: 'Skip to content', nav: ['Home', 'About', 'Activities', 'Partnerships'], location: 'Jeddah, Saudi Arabia',
+    description: 'A nonprofit, student-led AI community in Jeddah. We learn together, build real projects, and share what we discover.',
+    socialLabel: 'AI HUB social accounts', skip: 'Skip to content', nav: ['Home', 'About', 'Activities', 'Partnerships'], location: 'Jeddah, Saudi Arabia',
     hero: ['Learn together.', 'Build together.', 'Shape what’s next.'],
     aboutLink: 'Meet AI HUB', partnershipLink: 'Explore partnerships',
-    about: ['About us', 'By students. For students.', 'Students in Jeddah founded AI HUB to develop their AI skills, exchange knowledge, and build real projects together.', 'Learning starts with a question and gets stronger through practice with people who share your curiosity.'],
+    about: ['About us', 'By students. For students.', 'Students in Jeddah founded AI HUB as a nonprofit community to develop AI skills, exchange knowledge, and build real projects together.', 'Learning starts with a question and gets stronger through practice with people who share your curiosity.'],
     activities: ['Our activities', 'How we learn', 'Students organize activities, experiment, and share what they find.'],
     activityRows: [
       ['Hands-on Workshops', 'Try tools and models, then discuss what worked and why.'],
@@ -32,11 +36,11 @@ const translations = {
   ar: {
     language: 'English', languagePath: '/', languageCode: 'en',
     title: 'AI HUB | مجتمع طلابي للذكاء الاصطناعي في جدة',
-    description: 'مجتمع طلابي في جدة يجمع الشغوفين بالذكاء الاصطناعي ويحوّل المعرفة إلى تجربة عملية.',
-    skip: 'تخطّ إلى المحتوى', nav: ['الرئيسية', 'من نحن', 'أنشطتنا', 'الشراكات'], location: 'جدّة، المملكة العربية السعودية',
+    description: 'مجتمع طلابي غير ربحي في جدة يجمع الشغوفين بالذكاء الاصطناعي ويحوّل المعرفة إلى تجربة عملية.',
+    socialLabel: 'حسابات AI HUB', skip: 'تخطّ إلى المحتوى', nav: ['الرئيسية', 'من نحن', 'أنشطتنا', 'الشراكات'], location: 'جدّة، المملكة العربية السعودية',
     hero: ['نتعلّم معًا.', 'نبني معًا.', 'ونصنع المستقبل.'],
     aboutLink: 'تعرّف علينا', partnershipLink: 'فرص الشراكة',
-    about: ['من نحن', 'من الطلاب، ومن أجل الطلاب.', 'أسّس طلاب في جدة AI HUB ليطوّروا مهاراتهم في الذكاء الاصطناعي ويتبادلوا خبراتهم ويبنون مشاريع حقيقية معًا.', 'التعلّم عندنا يبدأ بالسؤال، ثم التجربة مع أشخاص يشاركونك الطموح.'],
+    about: ['من نحن', 'من الطلاب، ومن أجل الطلاب.', 'أسّس طلاب في جدة AI HUB كمجتمع غير ربحي يطوّرون فيه مهاراتهم في الذكاء الاصطناعي، ويتبادلون خبراتهم، ويبنون مشاريع حقيقية معًا.', 'التعلّم عندنا يبدأ بالسؤال، ثم التجربة مع أشخاص يشاركونك الطموح.'],
     activities: ['أنشطتنا', 'كيف نتعلّم؟', 'الطلاب ينظّمون الأنشطة ويجرّبون ويشاركون نتائجهم.'],
     activityRows: [
       ['ورش عمل تطبيقية', 'نجرّب الأدوات والنماذج ونناقش ما نجح وما يحتاج إلى تحسين.'],
@@ -111,7 +115,7 @@ function render(lang, t) {
     </section>
     <section class="site-frame builders-public"><div class="builders-band"><div><h2 lang="en" dir="ltr">AI HUB Builders</h2><p>${t.builders}</p></div>${login}</div></section>
   </main>
-  <footer class="site-frame site-footer"><a class="site-brand" href="#top">${logo}<span lang="en" dir="ltr">AI HUB</span></a><a class="site-contact" href="mailto:${inbox}" dir="ltr">${inbox}</a></footer>
+  <footer class="site-frame site-footer"><a class="site-brand" href="#top">${logo}<span lang="en" dir="ltr">AI HUB</span></a><div class="site-footer-contacts"><nav class="site-socials" aria-label="${t.socialLabel}">${socials.map(([name,href]) => `<a href="${href}" lang="en" dir="ltr">${name}</a>`).join('')}</nav><a class="site-contact" href="mailto:${inbox}" dir="ltr">${inbox}</a></div></footer>
 </body>
 </html>\n`;
 }

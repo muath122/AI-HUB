@@ -190,3 +190,8 @@ h1, h2, h3 { margin: 0; }
   .builders-band .portal-link { grid-column: 1; }
   html[lang=en] .activity-list summary > span:not(.activity-plus) { display: none; }
 }
+
+.site-footer-contacts { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
+.site-socials { display: flex; flex-wrap: wrap; gap: .35rem; }
+.site-socials a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .55rem; color: var(--teal); font-size: .88rem; font-weight: 750; }
+.site-socials a:hover, .site-contact:hover { text-decoration: underline; text-underline-offset: .2em; }
